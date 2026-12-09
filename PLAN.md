@@ -13,18 +13,18 @@ Tick each box when its definition of done in `GEMINI.md` is met.
 
 ## Day 2–3: Gmail interception and dialog
 
-- [ ] Inspect live Gmail DOM; record message-body selectors in `selectors.ts` and `DECISIONS.md`
-- [ ] Content script: capture-phase click, auxclick and Enter handling (F1)
-- [ ] Shadow-DOM dialog with all content and buttons (F2)
-- [ ] Background service worker: open tab on message (active or background, next to current tab)
-- [ ] Copy link, Esc, backdrop click, focus trap
-- [ ] Pass Gmail cases in `docs/TEST_CASES.md`
+- [x] Inspect live Gmail DOM; record message-body selectors in `selectors.ts` and `DECISIONS.md`
+- [x] Content script: capture-phase click, auxclick and Enter handling (F1)
+- [x] Shadow-DOM dialog with all content and buttons (F2)
+- [x] Background service worker: open tab on message (active or background, next to current tab)
+- [x] Copy link, Esc, backdrop click, focus trap
+- [x] Pass Gmail cases in `docs/TEST_CASES.md`
 
 ## Day 4: popup and storage
 
-- [ ] Popup UI (F5)
-- [ ] `enabled` setting with live update in content script (F6)
-- [ ] Weekly counter with Monday reset (F6)
+- [x] Popup UI (F5)
+- [x] `enabled` setting with live update in content script (F6)
+- [x] Weekly counter with Monday reset (F6)
 
 ## Day 5: Outlook web
 

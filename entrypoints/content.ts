@@ -2,6 +2,7 @@ import { isDialogHostTarget, showLinkPauseDialog } from '../src/lib/dialog';
 import { splitHost } from '../src/lib/domain';
 import { getLinkDisplayText } from '../src/lib/linkText';
 import { getMailBodySelectors } from '../src/lib/selectors';
+import { incrementStats } from '../src/lib/stats';
 import { unwrap } from '../src/lib/unwrap';
 
 function findAnchorInPath(path: EventTarget[]): HTMLAnchorElement | null {
@@ -51,7 +52,7 @@ export default defineContentScript({
     browser.storage.sync
       .get({ enabled: true })
       .then((result) => {
-        enabled = Boolean(result.enabled);
+        enabled = typeof result.enabled === 'boolean' ? result.enabled : true;
       })
       .catch(() => {
         enabled = true;
@@ -59,9 +60,20 @@ export default defineContentScript({
 
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === 'sync' && changes.enabled) {
-        enabled = Boolean(changes.enabled.newValue);
+        enabled =
+          typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
       }
     });
+
+    const recordDialogOpened = async (): Promise<void> => {
+      try {
+        const result = await browser.storage.local.get('stats');
+        const next = incrementStats(result.stats);
+        await browser.storage.local.set({ stats: next });
+      } catch {
+        // Non-fatal: never block link pausing if local storage fails.
+      }
+    };
 
     const handleTrigger = (event: MouseEvent | KeyboardEvent, active: boolean) => {
       if (!enabled || event.defaultPrevented) {
@@ -105,6 +117,7 @@ export default defineContentScript({
           });
         },
       });
+      void recordDialogOpened();
     };
 
     window.addEventListener(
