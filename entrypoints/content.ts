@@ -39,12 +39,7 @@ function isInsideMailBody(anchor: HTMLAnchorElement, selectors: readonly string[
 }
 
 export default defineContentScript({
-  matches: [
-    'https://mail.google.com/*',
-    'https://outlook.live.com/*',
-    'https://outlook.office.com/*',
-    'https://outlook.office365.com/*',
-  ],
+  matches: ['https://mail.google.com/*'],
   main() {
     let enabled = true;
     const selectors = getMailBodySelectors(window.location.hostname);

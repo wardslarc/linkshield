@@ -2,7 +2,7 @@
   "name": "linkpause",
   "version": "0.1.0",
   "private": true,
-  "description": "See where email links really go before they open. Every link and button in Gmail and Outlook waits for your OK.",
+  "description": "See where email links really go before they open. Every link and button in Gmail waits for your OK.",
   "type": "module",
   "scripts": {
     "dev": "wxt",

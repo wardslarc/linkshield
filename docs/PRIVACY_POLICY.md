@@ -6,7 +6,7 @@ LinkPause is a browser extension that shows where a link in an email really goes
 
 ## What the extension accesses
 
-When you use Gmail or Outlook on the web, LinkPause reads the address and visible text of the link you click inside an email, only at the moment you click it, so it can show them to you in a dialog.
+When you use Gmail on the web, LinkPause reads the address and visible text of the link you click inside an email, only at the moment you click it, so it can show them to you in a dialog.
 
 ## What the extension collects
 

@@ -1,6 +1,6 @@
 # LinkPause: product spec
 
-Working name. Change it before publishing if a check of the Chrome Web Store and trademarks turns up a clash. Never use "Gmail", "Google" or "Outlook" in the name or icon; "Works with Gmail and Outlook" in the description is fine.
+Working name. Change it before publishing if a check of the Chrome Web Store and trademarks turns up a clash. Never use "Gmail", "Google" or "Outlook" in the name or icon; "Works with Gmail" in the description is fine.
 
 ## What it is
 
@@ -21,11 +21,6 @@ A free browser extension for Chrome (Edge later). When you click any link or but
 Content scripts run only on:
 
 - `https://mail.google.com/*`
-- `https://outlook.live.com/*`
-- `https://outlook.office.com/*`
-- `https://outlook.office365.com/*`
-
-Gmail must work fully before Outlook work starts.
 
 ### F1. Click interception
 
@@ -44,8 +39,8 @@ Implementation notes:
 - Listen on `window` in the **capture** phase so the extension runs before the mail app's own handlers. Call `preventDefault()`, `stopPropagation()` and `stopImmediatePropagation()`.
 - Find the link with `event.composedPath()`: the first `<a>` element with an `href`.
 - Only intercept `http:` and `https:` links. Ignore `mailto:`, `tel:`, `#` anchors, `javascript:` and links with no `href`.
-- Decide "inside an email body" using container selectors kept in `src/lib/selectors.ts`. Verify them against the live Gmail and Outlook pages and note in `DECISIONS.md` what you found, because these change over time.
-- Gmail and Outlook load messages dynamically. Interception must work for messages opened after page load, in threads, and in the preview pane, without reloading.
+- Decide "inside an email body" using container selectors kept in `src/lib/selectors.ts`. Verify them against the live Gmail page and note in `DECISIONS.md` what you found, because these change over time.
+- Gmail loads messages dynamically. Interception must work for messages opened after page load, in threads, and in the preview pane, without reloading.
 - When protection is off (F6), do nothing and let clicks through untouched.
 
 ### F2. Warning dialog
@@ -78,7 +73,7 @@ Opening tabs: content scripts cannot call `chrome.tabs`, so the content script s
 Pure function in `src/lib/unwrap.ts`: `unwrap(url: string): { url: string; wrapped: boolean }`.
 
 - Google redirect: host `www.google.com` or `google.com` with path `/url` and a `q` or `url` parameter.
-- Outlook Safe Links: host ending in `.safelinks.protection.outlook.com` with a `url` parameter.
+- Outlook Safe Links: host ending in `.safelinks.protection.outlook.com` with a `url` parameter (kept in `unwrap.ts` for forwarded emails and future Outlook support).
 - Repeat up to 3 times for nested wrapping.
 - If the result is not a valid `http:` or `https:` URL, return the original URL with `wrapped: false`.
 - Do **not** follow link shorteners or make any network request in Phase 1. Show the shortener's own domain.
@@ -120,6 +115,7 @@ No warnings or risk verdicts, no trusted domains, no sender checks, no website, 
 
 ## Phase 2: free upgrades (backlog, do not build yet)
 
+- Outlook on the web support (`outlook.live.com`, `outlook.office.com`, `outlook.office365.com`).
 - Trusted domains that skip the dialog, managed in an options page.
 - Red flags in the dialog: link text shows a different domain than the destination, link shorteners, IP-address hosts, plain HTTP, `@` in the URL, punycode.
 - Look-alike brand warnings (for example `paypa1.com`).

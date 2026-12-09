@@ -26,10 +26,10 @@ Tick each box when its definition of done in `GEMINI.md` is met.
 - [x] `enabled` setting with live update in content script (F6)
 - [x] Weekly counter with Monday reset (F6)
 
-## Day 5: Outlook web
+## Day 5: Outlook web (Moved to v1.1)
 
-- [ ] Inspect Outlook DOM on outlook.live.com and outlook.office.com; add selectors
-- [ ] Pass Outlook cases in `docs/TEST_CASES.md`
+- [ ] Inspect Outlook DOM on outlook.live.com and outlook.office.com; add selectors *(Moved to v1.1)*
+- [ ] Pass Outlook cases in `docs/TEST_CASES.md` *(Moved to v1.1)*
 
 ## Day 6–7: polish and store prep
 

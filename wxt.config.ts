@@ -10,7 +10,7 @@ export default defineConfig({
   manifest: {
     name: 'LinkPause',
     description:
-      'See where email links really go before they open. Every link and button in Gmail and Outlook waits for your OK.',
+      'See where email links really go before they open. Every link and button in Gmail waits for your OK.',
     permissions: ['storage'],
     action: {
       default_title: 'LinkPause',

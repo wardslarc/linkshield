@@ -12,10 +12,11 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 | 2026-12-09 | Open the unwrapped URL, not the mail provider's redirect | The user approved the real destination they saw |
 | 2026-12-09 | No website in Phase 1; only a public privacy-policy page (on the owner's existing personal site or similar) | Store needs a privacy policy URL; a landing page waits until there are users |
 | 2026-12-09 | Google Safe Browsing API not used; Phase 3 threat checks would use Web Risk API | Safe Browsing API is for non-commercial use only |
+| 2026-12-09 | Ship v1 as Gmail-only (`https://mail.google.com/*`); move Outlook web support to v1.1 / Phase 2 | Faster path to shipping and testing v1 with a single minimal host permission; Outlook Safe Links unwrapping code and tests stay in place for forwarded emails and v1.1 |
 
 ## Mail site DOM notes
 
 Record the selectors used for message bodies, the date checked, and anything odd (for example how Gmail handles clicks).
 
 - Gmail (2026-12-09): Primary selector `div.a3s`, fallback `div.ii.gt`. HTML button links can have `<a>` wrapping a `<table>`, so the link is detected by walking up from the click target (`composedPath()`). Gmail's own "Unsubscribe" link in the message header is outside `div.a3s` / `div.ii.gt` and is not intercepted. Note: Gmail class names (`a3s`, `ii`, `gt`) are minified and may change over time. Expanded older messages in threads are assumed to use `.a3s` and will be verified during manual test M14.
-- Outlook: _to be filled in after inspection_
+- Outlook: _moved to v1.1_

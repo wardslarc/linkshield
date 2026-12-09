@@ -13,7 +13,7 @@
 export const MAIL_BODY_SELECTORS = {
   gmail: ['div.a3s', 'div.ii.gt'] as readonly string[],
 
-  // Outlook web message body containers (to be populated on Day 5)
+  // Outlook web message body containers (moved to v1.1)
   outlook: [] as readonly string[],
 } as const;
 
