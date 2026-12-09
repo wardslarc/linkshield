@@ -17,5 +17,5 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 
 Record the selectors used for message bodies, the date checked, and anything odd (for example how Gmail handles clicks).
 
-- Gmail: _to be filled in after inspection_
+- Gmail (2026-12-09): Primary selector `div.a3s`, fallback `div.ii.gt`. HTML button links can have `<a>` wrapping a `<table>`, so the link is detected by walking up from the click target (`composedPath()`). Gmail's own "Unsubscribe" link in the message header is outside `div.a3s` / `div.ii.gt` and is not intercepted. Note: Gmail class names (`a3s`, `ii`, `gt`) are minified and may change over time. Expanded older messages in threads are assumed to use `.a3s` and will be verified during manual test M14.
 - Outlook: _to be filled in after inspection_

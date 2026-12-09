@@ -1,0 +1,427 @@
+export const DIALOG_HOST_ID = 'linkpause-dialog-host';
+
+export interface DialogOptions {
+  subdomain: string;
+  registrable: string;
+  fullUrl: string;
+  displayText: string;
+  wrapped: boolean;
+  onOpen: () => void;
+}
+
+const DIALOG_STYLES = `
+  :host {
+    all: initial;
+    color-scheme: light dark;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  .lp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.58);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .lp-dialog {
+    width: min(460px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 20px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .lp-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    margin-bottom: 8px;
+  }
+
+  .lp-title {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .lp-label {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .lp-host {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .lp-subdomain {
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  .lp-registrable {
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .lp-url {
+    margin: 0 0 16px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #334155;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .lp-shown-as {
+    margin: 0 0 16px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .lp-redirect-note {
+    margin: 0 0 16px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #1e40af;
+  }
+
+  .lp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .lp-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    flex: 1 1 auto;
+  }
+
+  .lp-btn:hover {
+    background: #f1f5f9;
+  }
+
+  .lp-btn:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  .lp-btn-primary {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .lp-btn-primary:hover {
+    background: #1e40af;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lp-dialog {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+
+    .lp-badge {
+      background: #78350f;
+      color: #fef3c7;
+    }
+
+    .lp-title {
+      color: #f8fafc;
+    }
+
+    .lp-label {
+      color: #94a3b8;
+    }
+
+    .lp-subdomain {
+      color: #94a3b8;
+    }
+
+    .lp-registrable {
+      color: #ffffff;
+    }
+
+    .lp-url {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    .lp-shown-as {
+      color: #e2e8f0;
+    }
+
+    .lp-redirect-note {
+      background: #172554;
+      border-color: #1d4ed8;
+      color: #bfdbfe;
+    }
+
+    .lp-btn {
+      background: #0f172a;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+
+    .lp-btn:hover {
+      background: #334155;
+    }
+
+    .lp-btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .lp-btn-primary:hover {
+      background: #1d4ed8;
+    }
+  }
+`;
+
+let activeCleanup: (() => void) | null = null;
+
+export function closeLinkPauseDialog(): void {
+  activeCleanup?.();
+}
+
+export function isDialogHostTarget(path: EventTarget[]): boolean {
+  return path.some((node) => node instanceof HTMLElement && node.id === DIALOG_HOST_ID);
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    return document.execCommand('copy');
+  } finally {
+    textarea.remove();
+  }
+}
+
+export function showLinkPauseDialog(options: DialogOptions): void {
+  closeLinkPauseDialog();
+
+  const previousFocus =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+  const host = document.createElement('div');
+  host.id = DIALOG_HOST_ID;
+  const shadow = host.attachShadow({ mode: 'open' });
+
+  const style = document.createElement('style');
+  style.textContent = DIALOG_STYLES;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'lp-backdrop';
+
+  const dialog = document.createElement('div');
+  dialog.className = 'lp-dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'lp-dialog-title');
+
+  const badge = document.createElement('span');
+  badge.className = 'lp-badge';
+  badge.textContent = 'Paused';
+
+  const title = document.createElement('h2');
+  title.id = 'lp-dialog-title';
+  title.className = 'lp-title';
+  title.textContent = 'Check this link before opening';
+
+  const goesToLabel = document.createElement('p');
+  goesToLabel.className = 'lp-label';
+  goesToLabel.textContent = 'This link goes to';
+
+  const hostHeading = document.createElement('p');
+  hostHeading.className = 'lp-host';
+  if (options.subdomain) {
+    const subSpan = document.createElement('span');
+    subSpan.className = 'lp-subdomain';
+    subSpan.textContent = `${options.subdomain}.`;
+    hostHeading.appendChild(subSpan);
+  }
+  const regSpan = document.createElement('span');
+  regSpan.className = 'lp-registrable';
+  regSpan.textContent = options.registrable || options.fullUrl;
+  hostHeading.appendChild(regSpan);
+
+  const urlBox = document.createElement('p');
+  urlBox.className = 'lp-url';
+  urlBox.textContent = options.fullUrl;
+
+  const shownAsLabel = document.createElement('p');
+  shownAsLabel.className = 'lp-label';
+  shownAsLabel.textContent = 'The email shows it as';
+
+  const shownAsValue = document.createElement('p');
+  shownAsValue.className = 'lp-shown-as';
+  shownAsValue.textContent = options.displayText;
+
+  dialog.append(badge, title, goesToLabel, hostHeading, urlBox, shownAsLabel, shownAsValue);
+
+  if (options.wrapped) {
+    const redirectNote = document.createElement('p');
+    redirectNote.className = 'lp-redirect-note';
+    redirectNote.textContent =
+      'The email hid this behind a redirect link. This is the real site.';
+    dialog.appendChild(redirectNote);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'lp-actions';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'lp-btn';
+  cancelBtn.textContent = 'Cancel';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'lp-btn';
+  copyBtn.textContent = 'Copy link';
+
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'lp-btn lp-btn-primary';
+  openBtn.textContent = 'Open link';
+
+  actions.append(cancelBtn, copyBtn, openBtn);
+  dialog.appendChild(actions);
+  backdrop.appendChild(dialog);
+  shadow.append(style, backdrop);
+
+  const focusableButtons = [cancelBtn, copyBtn, openBtn];
+  let copyTimer: number | undefined;
+
+  const cleanup = () => {
+    if (copyTimer !== undefined) {
+      window.clearTimeout(copyTimer);
+    }
+    window.removeEventListener('keydown', handleKeyDown, true);
+    host.remove();
+    activeCleanup = null;
+    previousFocus?.focus();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      cleanup();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      const activeEl = shadow.activeElement as HTMLElement | null;
+      const currentIndex = activeEl ? focusableButtons.indexOf(activeEl as HTMLButtonElement) : -1;
+      const delta = event.shiftKey ? -1 : 1;
+      const nextIndex =
+        currentIndex === -1
+          ? event.shiftKey
+            ? focusableButtons.length - 1
+            : 0
+          : (currentIndex + delta + focusableButtons.length) % focusableButtons.length;
+      focusableButtons[nextIndex]?.focus();
+    }
+  };
+
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) {
+      cleanup();
+    }
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    cleanup();
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const ok = await copyToClipboard(options.fullUrl);
+    if (ok) {
+      copyBtn.textContent = 'Copied';
+      if (copyTimer !== undefined) {
+        window.clearTimeout(copyTimer);
+      }
+      copyTimer = window.setTimeout(() => {
+        copyBtn.textContent = 'Copy link';
+      }, 1500);
+    }
+  });
+
+  openBtn.addEventListener('click', () => {
+    cleanup();
+    options.onOpen();
+  });
+
+  activeCleanup = cleanup;
+  document.body.appendChild(host);
+  window.addEventListener('keydown', handleKeyDown, true);
+  openBtn.focus();
+}
