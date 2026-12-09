@@ -12,5 +12,8 @@ export default defineConfig({
     description:
       'See where email links really go before they open. Every link and button in Gmail and Outlook waits for your OK.',
     permissions: ['storage'],
+    action: {
+      default_title: 'LinkPause',
+    },
   },
 });
