@@ -26,3 +26,8 @@ web-ext.config.ts
 *.sw?
 
 dist-chrome/
+
+# Raw store screenshots (may show personal inbox); only store-assets/final and crops are kept
+store-assets/light.png
+store-assets/dark.png
+store-assets/pop up *.png
