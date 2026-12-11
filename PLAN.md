@@ -33,8 +33,8 @@ Tick each box when its definition of done in `GEMINI.md` is met.
 
 ## Day 6–7: polish and store prep
 
-- [ ] Light and dark mail themes, 360 px width check
-- [ ] Placeholder icons (16/32/48/128)
-- [ ] Review `docs/PRIVACY_POLICY.md` and `docs/STORE_LISTING.md` against the final behaviour
-- [ ] `npm run zip`; load the built zip unpacked and run all test cases once more
+- [x] Light and dark mail themes, 360 px width check
+- [x] Placeholder icons (16/32/48/128)
+- [x] Review `docs/PRIVACY_POLICY.md` and `docs/STORE_LISTING.md` against the final behaviour
+- [x] `npm run zip`; load the built zip unpacked and run all test cases once more
 - [ ] Screenshots of the dialog and popup for the store listing

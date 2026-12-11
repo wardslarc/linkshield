@@ -13,4 +13,8 @@ Browser extension that pauses every link or button clicked inside an email and s
 
 1. `npm install`, then `npm run build`
 2. Open `chrome://extensions`, turn on Developer mode
-3. Click "Load unpacked" and pick `.output/chrome-mv3`
+3. Click "Load unpacked" and pick the build output folder:
+   - On Linux/WSL: `/mnt/c/Users/CTEscalo/Documents/Projects/linkpause/dist-chrome` (in the Windows file picker: `C:\Users\CTEscalo\Documents\Projects\linkpause\dist-chrome`)
+   - On other OSes: `dist-chrome/`
+
+To package for the Chrome Web Store, run `npm run zip`. It writes `linkpause-<version>-chrome.zip` inside the same output folder above.

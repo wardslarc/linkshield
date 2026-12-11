@@ -16,7 +16,7 @@ When you click a link or button in an email, it doesn't open straight away. A sm
 - the full address
 - what the email showed the link as
 
-Then you choose: Open, Copy link, or Cancel.
+Then you choose: Open link, Copy link, or Cancel.
 
 Works with Gmail on the web. Google redirect links are unwrapped so you see the real site.
 

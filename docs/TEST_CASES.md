@@ -1,6 +1,6 @@
 # Test cases
 
-Send these to a test Gmail account and a test Outlook.com account as HTML emails. Use harmless destinations (your own sites, example.com, github.com). Never use real phishing links.
+Send these to a test Gmail account as HTML emails. Use harmless destinations (your own sites, example.com, github.com). Never use real phishing links.
 
 ## Unit tests (Vitest)
 
@@ -17,7 +17,7 @@ Send these to a test Gmail account and a test Outlook.com account as HTML emails
 | `http://192.168.1.10/login` | registrable `192.168.1.10` |
 | `https://xn--pypal-4ve.com` | shown as punycode, not unicode |
 
-## Manual cases (each in Gmail, then Outlook)
+## Manual cases (Gmail)
 
 | # | Case | Expected |
 |---|---|---|

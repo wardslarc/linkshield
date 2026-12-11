@@ -35,6 +35,6 @@ Read these files before writing code, in this order:
 ## Commands (once scaffolded)
 
 - `npm run dev`: dev build with reload
-- `npm run build`: production build into `.output/chrome-mv3`
-- `npm run zip`: zip for Chrome Web Store upload
+- `npm run build`: production build into `/mnt/c/Users/CTEscalo/Documents/Projects/linkpause/dist-chrome` on Linux/WSL (`dist-chrome/` on other OSes)
+- `npm run zip`: zip for Chrome Web Store upload (`linkpause-<version>-chrome.zip` in the same output folder above)
 - `npm test`: unit tests (Vitest)

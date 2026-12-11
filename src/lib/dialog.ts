@@ -132,10 +132,13 @@ const DIALOG_STYLES = `
 
   .lp-btn {
     min-height: 44px;
-    padding: 0 16px;
+    padding: 10px 14px;
     border-radius: 10px;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
     cursor: pointer;
     border: 1px solid #cbd5e1;
     background: #ffffff;
