@@ -1,5 +1,5 @@
 /**
  * Public URL for the LinkPause privacy policy (used in the toolbar popup footer).
- * TODO: Replace with the published privacy policy URL before Chrome Web Store submission.
+ * Hosted in the public GitHub repo (see DECISIONS.md, 2026-12-11).
  */
-export const PRIVACY_POLICY_URL = 'https://example.com/linkpause-privacy';
+export const PRIVACY_POLICY_URL = 'https://github.com/wardslarc/linkshield/blob/main/docs/PRIVACY_POLICY.md';

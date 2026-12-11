@@ -31,3 +31,4 @@ dist-chrome/
 store-assets/light.png
 store-assets/dark.png
 store-assets/pop up *.png
+*:Zone.Identifier

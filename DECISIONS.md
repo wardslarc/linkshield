@@ -13,6 +13,7 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 | 2026-12-09 | No website in Phase 1; only a public privacy-policy page (on the owner's existing personal site or similar) | Store needs a privacy policy URL; a landing page waits until there are users |
 | 2026-12-09 | Google Safe Browsing API not used; Phase 3 threat checks would use Web Risk API | Safe Browsing API is for non-commercial use only |
 | 2026-12-09 | Ship v1 as Gmail-only (`https://mail.google.com/*`); move Outlook web support to v1.1 / Phase 2 | Faster path to shipping and testing v1 with a single minimal host permission; Outlook Safe Links unwrapping code and tests stay in place for forwarded emails and v1.1 |
+| 2026-12-11 | Privacy policy URL is the GitHub file view of `docs/PRIVACY_POLICY.md` in the public repo; contact `linkpause@carlsdaleescalo.com` | No hosting setup; the page is live once `main` is pushed. Replaces the personal-site plan |
 
 ## Mail site DOM notes
 

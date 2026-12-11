@@ -1,6 +1,6 @@
-# LinkPause privacy policy (draft)
+# LinkPause privacy policy
 
-_Last updated: [date of publishing]_
+_Last updated: 2026-12-11_
 
 LinkPause is a browser extension that shows where a link in an email really goes before it opens.
 
@@ -25,4 +25,4 @@ If this policy changes, the new version will be posted on this page with a new d
 
 ## Contact
 
-[your contact email]
+linkpause@carlsdaleescalo.com
