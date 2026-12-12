@@ -13,6 +13,7 @@ import {
 import { isProtectionActive, normalizeSnoozeUntil } from '../src/lib/snooze';
 import {
   GMAIL_MAIN_SELECTOR,
+  extractSenderFromAnchor,
   getMailBodySelectors,
   isGmailConversationHash,
 } from '../src/lib/selectors';
@@ -235,7 +236,8 @@ export default defineContentScript({
       const { subdomain, registrable } = splitHost(unwrapped.url);
       const displayText = getLinkDisplayText(match.anchor);
       const fullLinkText = getLinkFullText(match.anchor);
-      const flags = getFlags({ url: unwrapped.url, linkText: fullLinkText });
+      const sender = extractSenderFromAnchor(match.anchor, window.location.hostname);
+      const flags = getFlags({ url: unwrapped.url, linkText: fullLinkText, sender });
       let siteHash = '';
       if (registrable) {
         try {
@@ -261,6 +263,7 @@ export default defineContentScript({
         displayText,
         wrapped: unwrapped.wrapped,
         flags,
+        sender,
         contextInvalidated,
         showTrustCheckbox: canOfferTrustCheckbox(registrable, hasWarn),
         onCancel: () => {

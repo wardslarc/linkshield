@@ -5,6 +5,7 @@ export interface BrandEntry {
   key: string;
   domains: string[];
   countryDomains?: boolean;
+  ambiguousName?: boolean;
 }
 
 export const BRANDS: readonly BrandEntry[] = [
@@ -20,6 +21,7 @@ export const BRANDS: readonly BrandEntry[] = [
     key: 'apple',
     domains: ['apple.com', 'icloud.com', 'me.com', 'mzstatic.com', 'apple.news', 'cdn-apple.com', 'mac.com', 'apple.co', 'itunes.com'],
     countryDomains: true,
+    ambiguousName: true,
   },
   {
     name: 'iCloud',
@@ -100,6 +102,7 @@ export const BRANDS: readonly BrandEntry[] = [
       'images-amazon.com',
     ],
     countryDomains: true,
+    ambiguousName: true,
   },
   {
     name: 'Netflix',
@@ -149,11 +152,13 @@ export const BRANDS: readonly BrandEntry[] = [
     name: 'Adobe',
     key: 'adobe',
     domains: ['adobe.com', 'adobelogin.com', 'acrobat.com', 'adobe.io', 'behance.net', 'typekit.net'],
+    ambiguousName: true,
   },
   {
     name: 'Chase',
     key: 'chase',
     domains: ['chase.com', 'jpmorgan.com', 'jpmorganchase.com'],
+    ambiguousName: true,
   },
   {
     name: 'Wells Fargo',
@@ -189,6 +194,7 @@ export const BRANDS: readonly BrandEntry[] = [
     name: 'UPS',
     key: 'ups',
     domains: ['ups.com'],
+    ambiguousName: true,
   },
   {
     name: 'USPS',
@@ -214,6 +220,7 @@ export const BRANDS: readonly BrandEntry[] = [
     name: 'Steam',
     key: 'steam',
     domains: ['steampowered.com', 'steamcommunity.com', 'steamstatic.com', 's.team'],
+    ambiguousName: true,
   },
   {
     name: 'Spotify',
@@ -236,6 +243,7 @@ export const BRANDS: readonly BrandEntry[] = [
     name: 'Twitter',
     key: 'twitter',
     domains: ['twitter.com', 'x.com', 'twimg.com', 't.co'],
+    ambiguousName: true,
   },
   {
     name: 'TikTok',
@@ -258,6 +266,7 @@ export const BRANDS: readonly BrandEntry[] = [
     name: 'Grab',
     key: 'grab',
     domains: ['grab.com', 'grabpay.com'],
+    ambiguousName: true,
   },
   {
     name: 'GitHub',
@@ -326,7 +335,7 @@ export const BRANDS: readonly BrandEntry[] = [
   { name: 'RCBC', key: 'rcbc', domains: ['rcbc.com', 'rcbconlinebanking.com'] },
   { name: 'China Bank', key: 'chinabank', domains: ['chinabank.ph'] },
   { name: 'GCash', key: 'gcash', domains: ['gcash.com', 'mynt.xyz'] },
-  { name: 'Maya', key: 'maya', domains: ['maya.ph', 'paymaya.com'] },
+  { name: 'Maya', key: 'maya', domains: ['maya.ph', 'paymaya.com'], ambiguousName: true },
 ];
 
 const DICTIONARY_EXCEPTIONS: ReadonlySet<string> = new Set([
@@ -376,6 +385,22 @@ function isOfficialBrandDomain(
     return true;
   }
   return false;
+}
+
+/**
+ * Returns true when `domainOrHost` is an official domain for `brand`,
+ * using the same explicit-domain and country-domain rules as look-alike detection.
+ */
+export function isOfficialDomainForBrand(brand: BrandEntry, domainOrHost: string): boolean {
+  const parsed = parse(domainOrHost.trim().toLowerCase());
+  if (parsed.isIp || !parsed.domain) {
+    return false;
+  }
+  const registrable = parsed.domain.toLowerCase();
+  const domainWithoutSuffix = parsed.domainWithoutSuffix?.toLowerCase() ?? '';
+  const publicSuffix = parsed.publicSuffix?.toLowerCase() ?? '';
+  const isIcann = Boolean(parsed.isIcann);
+  return isOfficialBrandDomain(brand, registrable, domainWithoutSuffix, publicSuffix, isIcann);
 }
 
 /**

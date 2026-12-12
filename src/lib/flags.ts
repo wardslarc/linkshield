@@ -1,5 +1,10 @@
 import { parse } from 'tldts';
-import { findLookalikeBrand } from './brands';
+import {
+  BRANDS,
+  type BrandEntry,
+  findLookalikeBrand,
+  isOfficialDomainForBrand,
+} from './brands';
 import { splitHost } from './domain';
 import { isShortener, isTrackingOrScannerHost } from './hostLists';
 
@@ -65,6 +70,126 @@ function extractDomainFromText(linkText: string): string | null {
 function isIpHostname(hostname: string): boolean {
   const bare = hostname.startsWith('[') && hostname.endsWith(']') ? hostname.slice(1, -1) : hostname;
   return Boolean(parse(bare).isIp);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsWholeWord(haystack: string, needle: string): boolean {
+  if (!needle) {
+    return false;
+  }
+  const pattern = new RegExp(`(?<![a-z0-9])${escapeRegExp(needle)}(?![a-z0-9])`, 'i');
+  return pattern.test(haystack);
+}
+
+function extractSenderDomain(email: string): string | null {
+  const trimmed = email.trim().toLowerCase();
+  const atIndex = trimmed.lastIndexOf('@');
+  if (atIndex === -1) {
+    return null;
+  }
+  const hostPart = trimmed.slice(atIndex + 1).trim();
+  if (!hostPart) {
+    return null;
+  }
+  const parsed = parse(hostPart);
+  if (parsed.isIp || !parsed.domain) {
+    return null;
+  }
+  return parsed.domain.toLowerCase();
+}
+
+const SENDER_SERVICE_WORDS: ReadonlySet<string> = new Set([
+  'support',
+  'team',
+  'account',
+  'accounts',
+  'security',
+  'billing',
+  'service',
+  'services',
+  'customer',
+  'care',
+  'help',
+  'helpdesk',
+  'desk',
+  'notification',
+  'notifications',
+  'alert',
+  'alerts',
+  'verify',
+  'verification',
+  'official',
+  'online',
+  'bank',
+  'banking',
+  'unibank',
+  'wallet',
+  'pay',
+  'payments',
+  'store',
+  'prime',
+  'mail',
+  'no-reply',
+  'noreply',
+  'admin',
+  'center',
+  'centre',
+  'inc',
+  'ltd',
+  'corp',
+  'ph',
+  'philippines',
+]);
+
+function stripBrandWords(senderName: string, brand: BrandEntry): string {
+  let result = senderName;
+  for (const term of [brand.name, brand.key]) {
+    if (!term) {
+      continue;
+    }
+    const pattern = new RegExp(`(?<![a-z0-9])${escapeRegExp(term)}(?![a-z0-9])`, 'gi');
+    result = result.replace(pattern, ' ');
+  }
+  return result;
+}
+
+function looksLikeCompanySender(senderName: string, brand: BrandEntry): boolean {
+  const rest = stripBrandWords(senderName, brand);
+  const tokens = rest
+    .split(/\s+/)
+    .map((token) => token.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, '').toLowerCase())
+    .filter((token) => token.length > 0);
+
+  if (tokens.length === 0) {
+    return !brand.ambiguousName;
+  }
+
+  return tokens.every((token) => SENDER_SERVICE_WORDS.has(token));
+}
+
+function findSenderBrandMismatch(
+  senderName: string,
+  senderEmail: string,
+): { brand: BrandEntry; senderDomain: string } | null {
+  const senderDomain = extractSenderDomain(senderEmail);
+  if (!senderDomain) {
+    return null;
+  }
+  for (const brand of BRANDS) {
+    const mentionsBrand =
+      containsWholeWord(senderName, brand.name) || containsWholeWord(senderName, brand.key);
+    if (
+      mentionsBrand &&
+      !isOfficialDomainForBrand(brand, senderDomain) &&
+      looksLikeCompanySender(senderName, brand)
+    ) {
+      return { brand, senderDomain };
+    }
+  }
+  return null;
 }
 
 /**
@@ -138,6 +263,24 @@ export function getFlags(input: GetFlagsInput): Flag[] {
       severity: 'warn',
       message: 'This link goes to a bare number address instead of a website name.',
     });
+  }
+
+  if (input.sender?.name && input.sender?.email) {
+    const senderMismatch = findSenderBrandMismatch(input.sender.name, input.sender.email);
+    if (senderMismatch) {
+      warnFlags.push({
+        id: 'sender-brand',
+        severity: 'warn',
+        message: `The sender's name says ${senderMismatch.brand.name}, but the email came from ${senderMismatch.senderDomain}.`,
+        segments: [
+          { text: "The sender's name says " },
+          { text: senderMismatch.brand.name, bold: true },
+          { text: ', but the email came from ' },
+          { text: senderMismatch.senderDomain, bold: true },
+          { text: '.' },
+        ],
+      });
+    }
   }
 
   if (destDomain && isShortener(destDomain)) {

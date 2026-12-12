@@ -82,10 +82,10 @@ Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when
 
 ## Milestone D: sender context
 
-- [ ] Verify Gmail sender selectors live; add to `selectors.ts`; record in `DECISIONS.md`
-- [ ] G12 "From" row and `sender-brand` flag (+ tests)
+- [x] Verify Gmail sender selectors live; add to `selectors.ts`; record in `DECISIONS.md`
+- [x] G12 "From" row and `sender-brand` flag (+ tests)
 - [ ] ~~G13 link details disclosure~~ *(skipped for v0.2.0; backlog)*
-- [ ] Manual cases M45–M47 pass (automate where possible)
+- [x] Manual cases M45–M47 pass (automate where possible)
 
 ## Milestone E: release prep (Chrome v0.2.0)
 

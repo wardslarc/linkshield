@@ -23,6 +23,40 @@ export const MAIL_BODY_SELECTORS = {
  */
 export const GMAIL_MAIN_SELECTOR = '[role="main"]';
 export const GMAIL_CONVERSATION_SEGMENT_RE = /^[A-Za-z0-9]{16,}$/;
+export const GMAIL_MESSAGE_CONTAINER_SELECTOR = 'div.adn';
+export const GMAIL_SENDER_SELECTOR = 'span.gD[email]';
+
+export interface SenderInfo {
+  name: string;
+  email: string;
+}
+
+/**
+ * Reads the sender name and email from the clicked link's own message container
+ * (Gmail `div.adn` -> `span.gD[email]`). Returns `undefined` if not found.
+ */
+export function extractSenderFromAnchor(
+  anchor: HTMLAnchorElement,
+  hostname: string,
+): SenderInfo | undefined {
+  if (hostname.toLowerCase() !== 'mail.google.com') {
+    return undefined;
+  }
+  const message = anchor.closest(GMAIL_MESSAGE_CONTAINER_SELECTOR);
+  if (!message) {
+    return undefined;
+  }
+  const senderEl = message.querySelector(GMAIL_SENDER_SELECTOR);
+  if (!senderEl) {
+    return undefined;
+  }
+  const email = senderEl.getAttribute('email')?.trim() ?? '';
+  if (!email) {
+    return undefined;
+  }
+  const name = (senderEl.getAttribute('name') ?? senderEl.textContent ?? '').trim();
+  return { name, email };
+}
 
 /**
  * Returns true when a Gmail URL hash looks like an open conversation view

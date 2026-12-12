@@ -1,4 +1,5 @@
 import type { Flag } from './flags';
+import type { SenderInfo } from './selectors';
 
 export const DIALOG_HOST_ID = 'linkpause-dialog-host';
 
@@ -9,6 +10,7 @@ export interface DialogOptions {
   displayText: string;
   wrapped: boolean;
   flags?: Flag[];
+  sender?: SenderInfo;
   contextInvalidated?: boolean;
   showTrustCheckbox?: boolean;
   onOpen: (trustDomain: boolean) => void;
@@ -193,6 +195,15 @@ const DIALOG_STYLES = `
     color: #78350f;
   }
 
+  .lp-sender {
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #475569;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
   .lp-trust-row {
     display: flex;
     align-items: flex-start;
@@ -329,6 +340,10 @@ const DIALOG_STYLES = `
       background: #451a03;
       border-color: #d97706;
       color: #fef3c7;
+    }
+
+    .lp-sender {
+      color: #94a3b8;
     }
 
     .lp-trust-row {
@@ -529,6 +544,15 @@ export function showLinkPauseDialog(options: DialogOptions): void {
     updatedNote.className = 'lp-updated-note';
     updatedNote.textContent = 'LinkPause was updated. Refresh Gmail to finish.';
     dialog.appendChild(updatedNote);
+  }
+
+  if (options.sender?.email) {
+    const senderRow = document.createElement('p');
+    senderRow.className = 'lp-sender';
+    senderRow.textContent = options.sender.name
+      ? `From: ${options.sender.name} <${options.sender.email}>`
+      : `From: <${options.sender.email}>`;
+    dialog.appendChild(senderRow);
   }
 
   const actions = document.createElement('div');

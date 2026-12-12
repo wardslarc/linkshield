@@ -244,7 +244,12 @@ Dialog changes:
 
 - From the clicked link, find its message container and the sender element (Gmail today: message `div.adn`, sender `span.gD[email]` with `name` attribute; verify live, put both in `selectors.ts`, record in `DECISIONS.md`).
 - Dialog shows a row "From: {name} <{email}>" above the buttons. Read only at click time; never stored.
-- `sender-brand` flag (G9): the display name contains a brand `name` or `key` as a whole word, and the sender's registrable domain is not in that brand's `domains`. If the sender element is not found, omit the row and the flag silently.
+- `sender-brand` flag (G9): the display name contains a brand `name` or `key` as a whole word, the sender's registrable domain is not one of that brand's official domains, **and** the display name looks like a company sender, not a person (rule below, revised 2026-12-13). If the sender element is not found, omit the row and the flag silently.
+- **Company-sender rule.** Many brand names are also first names or common words (Maya, Apple, Chase, Amazon, Grab, UPS, Steam, Adobe, X). Flag only when, after removing the brand words and punctuation, the rest of the display name is either:
+  - empty (the name is just the brand, e.g. "PayPal", "GCash"), **except** for brands marked `ambiguousName: true`, which are never flagged on the bare name; or
+  - made up only of service words: `support, team, account, accounts, security, billing, service, services, customer, care, help, helpdesk, desk, notification, notifications, alert, alerts, verify, verification, official, online, bank, banking, unibank, wallet, pay, payments, store, prime, mail, no-reply, noreply, admin, center, centre, inc, ltd, corp, ph, philippines`.
+  - Mark `ambiguousName: true` on: Maya, Apple, Chase, Amazon, Grab, UPS, Steam, Adobe, X.
+- Examples. Flagged: "PayPal Support" <help@gmail.com>, "BDO Unibank" <alerts@bdo-secure.net>, "GCash" <noreply@yahoo.com>, "Microsoft Account Team" <security@outlook-verify.com>, "Netflix Billing" <billing@netflix-account.com>, "Maya Wallet Support" <support@maya-wallet.com>, "Apple Support" <id@apple-verify.com>. Not flagged: "Maya Santos" <maya.santos@gmail.com>, "Apple Cruz", "Chase Miller", "Amazon Rivera", "Maya" <maya@gmail.com>, "Grab your discount", "Ups and Downs Newsletter", "Steam Cleaning PH", "Adobe Construction", and every official sender (Google Calendar, Amazon Web Services, PayPal from paypal.com.ph, Applebee's, Grab Food from grab.com, Steam Support from steampowered.com).
 
 #### G13. Link details (optional; moved after the Chrome v0.2.0 release)
 

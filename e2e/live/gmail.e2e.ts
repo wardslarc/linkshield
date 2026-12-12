@@ -42,7 +42,12 @@ test('live: Gmail selectors still find the message body and links pause', async 
   const listLastSegment = listHash.replace(/^#/, '').split('/').filter(Boolean).pop() ?? '';
   expect(listLastSegment).not.toMatch(/^[A-Za-z0-9]{16,}$/);
 
-  await testRow.click();
+  // Gmail can swap list views right after we find the row; retry the click (re-finding the
+  // visible row each time) until a conversation is actually open.
+  await expect(async () => {
+    await testRow.click({ timeout: 3_000 });
+    await expect(gmail.locator('[role="main"] div.adn').first()).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 45_000 });
 
   // Gmail groups emails with the same subject into one conversation. Use only the newest
   // message (the last expanded one), so an older test email can never be the one clicked.
@@ -86,6 +91,9 @@ test('live: Gmail selectors still find the message body and links pause', async 
 
   await body.locator('a[href^="http"]').first().click();
   await expect(dialog(gmail)).toBeVisible();
+  await expect(dialog(gmail).locator('.lp-sender')).toContainText(`<${settings.sender}>`, {
+    ignoreCase: true,
+  });
   await dialog(gmail).getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog(gmail)).toHaveCount(0);
 

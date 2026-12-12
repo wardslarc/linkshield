@@ -131,4 +131,87 @@ describe('getFlags', () => {
     expect(flags.map((f) => f.severity)).toEqual(['warn', 'info', 'info']);
     expect(flags.map((f) => f.id)).toEqual(['text-mismatch', 'shortener', 'http']);
   });
+
+  it('flags sender-brand when display name mentions a brand from an unofficial domain', () => {
+    const cases = [
+      {
+        sender: { name: 'PayPal Support', email: 'help@gmail.com' },
+        brand: 'PayPal',
+        domain: 'gmail.com',
+      },
+      {
+        sender: { name: 'BDO Unibank', email: 'alerts@bdo-secure.net' },
+        brand: 'BDO',
+        domain: 'bdo-secure.net',
+      },
+      {
+        sender: { name: 'GCash', email: 'noreply@yahoo.com' },
+        brand: 'GCash',
+        domain: 'yahoo.com',
+      },
+      {
+        sender: { name: 'Microsoft Account Team', email: 'security@outlook-verify.com' },
+        brand: 'Microsoft',
+        domain: 'outlook-verify.com',
+      },
+      {
+        sender: { name: 'Netflix Billing', email: 'billing@netflix-account.com' },
+        brand: 'Netflix',
+        domain: 'netflix-account.com',
+      },
+      {
+        sender: { name: 'Maya Wallet Support', email: 'support@maya-wallet.com' },
+        brand: 'Maya',
+        domain: 'maya-wallet.com',
+      },
+      {
+        sender: { name: 'Apple Support', email: 'id@apple-verify.com' },
+        brand: 'Apple',
+        domain: 'apple-verify.com',
+      },
+    ];
+
+    for (const testCase of cases) {
+      const flags = getFlags({
+        url: 'https://example.com/notice',
+        linkText: 'View details',
+        sender: testCase.sender,
+      });
+      const senderFlag = flags.find((f) => f.id === 'sender-brand');
+      expect(senderFlag, testCase.sender.name).toBeDefined();
+      expect(senderFlag?.severity).toBe('warn');
+      expect(senderFlag?.message).toBe(
+        `The sender's name says ${testCase.brand}, but the email came from ${testCase.domain}.`,
+      );
+    }
+  });
+
+  it('does not flag sender-brand for official domains, partial words, or personal/unrelated names', () => {
+    const cases = [
+      { name: 'Google Calendar', email: 'calendar-notification@google.com' },
+      { name: 'Amazon Web Services', email: 'no-reply@amazonaws.com' },
+      { name: 'PayPal', email: 'service@paypal.com.ph' },
+      { name: "Applebee's", email: 'news@applebees.com' },
+      { name: 'Grab Food', email: 'no-reply@grab.com' },
+      { name: 'Steam Support', email: 'noreply@steampowered.com' },
+      { name: 'Maya Santos', email: 'maya.santos@gmail.com' },
+      { name: 'Apple Cruz', email: 'apple.cruz@gmail.com' },
+      { name: 'Chase Miller', email: 'chase.miller@gmail.com' },
+      { name: 'Amazon Rivera', email: 'amazon.rivera@gmail.com' },
+      { name: 'Maya', email: 'maya@gmail.com' },
+      { name: 'Grab your discount', email: 'promo@shop-example.com' },
+      { name: 'Ups and Downs Newsletter', email: 'news@upsanddowns.org' },
+      { name: 'Steam Cleaning PH', email: 'info@steamcleaning.ph' },
+      { name: 'Adobe Construction', email: 'sales@adobeconstruction.com' },
+    ];
+
+    for (const sender of cases) {
+      const flags = getFlags({
+        url: 'https://example.com',
+        linkText: 'Click here',
+        sender,
+      });
+      expect(flags.map((f) => f.id), sender.name).not.toContain('sender-brand');
+    }
+  });
 });

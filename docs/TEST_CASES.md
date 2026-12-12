@@ -100,9 +100,9 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 | M42 | Dark theme with flags | Readable | auto (`milestoneC.e2e.ts`: M42) + human (judge `test-results/M42-dark-flags.png`) |
 | M43 | New site after the first 7 days (edit `installedAt`) | "You haven't opened this site" row; gone after opening it once | auto (`milestoneC.e2e.ts`: M43/M44) |
 | M44 | Options "Clear site history" | Row appears again for previously opened sites | auto (`milestoneC.e2e.ts`: M43/M44) |
-| M45 | Email from yourself | "From" row shows your name and address |
-| M46 | Display name containing "PayPal" from a gmail.com address | `sender-brand` warn |
-| M47 | Sender element missing (DevTools remove) | Dialog works, no From row, no error |
+| M45 | Email from yourself | "From" row shows your name and address | auto (`milestoneD.e2e.ts`: M45; `gmail.e2e.ts`) |
+| M46 | Display name containing "PayPal" from a gmail.com address | `sender-brand` warn | auto (`milestoneD.e2e.ts`: M46) |
+| M47 | Sender element missing (DevTools remove) | Dialog works, no From row, no error | auto (`milestoneD.e2e.ts`: M47) |
 | M48 | Gmail open, then install the unpacked extension | Badge `!` on the Gmail tab; popup shows "isn't running in this Gmail tab yet" | human (final check of zip in normal Chrome) |
 | M49 | Press "Refresh Gmail" in the popup | Tab reloads, badge clears, links pause | auto (`milestoneA.e2e.ts`: M49) |
 | M50 | Gmail tab opened after install | No badge, no note | auto (`milestoneA.e2e.ts`: M50) |
