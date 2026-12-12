@@ -70,4 +70,69 @@ describe('unwrap', () => {
       wrapped: false,
     });
   });
+
+  it('unwraps Proofpoint v2 URLs', () => {
+    expect(
+      unwrap('https://urldefense.proofpoint.com/v2/url?u=https-3A__example.com_a&d=x'),
+    ).toEqual({
+      url: 'https://example.com/a',
+      wrapped: true,
+    });
+  });
+
+  it('leaves malformed Proofpoint v2 URLs unchanged and not wrapped', () => {
+    const input = 'https://urldefense.proofpoint.com/v2/url?u=https-ZZ__example.com&d=x';
+    expect(unwrap(input)).toEqual({
+      url: input,
+      wrapped: false,
+    });
+  });
+
+  it('leaves Proofpoint v3 URLs unchanged and not wrapped (v2 only)', () => {
+    const input =
+      'https://urldefense.com/v3/__https://example.com/a__;!!org!sig$';
+    expect(unwrap(input)).toEqual({
+      url: input,
+      wrapped: false,
+    });
+  });
+
+  it('unwraps Barracuda linkprotect URLs', () => {
+    expect(unwrap('https://linkprotect.cudasvc.com/url?a=https%3A%2F%2Fexample.com&c=x')).toEqual({
+      url: 'https://example.com',
+      wrapped: true,
+    });
+  });
+
+  it('unwraps Facebook l.facebook.com and lm.facebook.com URLs', () => {
+    expect(unwrap('https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F')).toEqual({
+      url: 'https://example.com/',
+      wrapped: true,
+    });
+    expect(unwrap('https://lm.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Fm')).toEqual({
+      url: 'https://example.com/m',
+      wrapped: true,
+    });
+  });
+
+  it('unwraps LinkedIn redirect URLs', () => {
+    expect(unwrap('https://www.linkedin.com/redir/redirect?url=https%3A%2F%2Fexample.com')).toEqual({
+      url: 'https://example.com',
+      wrapped: true,
+    });
+  });
+
+  it('unwraps Slack redirect URLs', () => {
+    expect(unwrap('https://slack-redir.net/link?url=https%3A%2F%2Fexample.com')).toEqual({
+      url: 'https://example.com',
+      wrapped: true,
+    });
+  });
+
+  it('unwraps YouTube redirect URLs', () => {
+    expect(unwrap('https://www.youtube.com/redirect?q=https%3A%2F%2Fexample.com')).toEqual({
+      url: 'https://example.com',
+      wrapped: true,
+    });
+  });
 });

@@ -73,25 +73,34 @@ Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when
 
 ## Milestone C: smarter dialog
 
-- [ ] G8 new unwrappers in `unwrap.ts` (+ tests, including Proofpoint v3 vectors)
-- [ ] G9 `src/lib/flags.ts` (+ tests for every flag and for "no flags")
-- [ ] G10 `src/lib/brands.ts` and look-alike check (+ the required tests)
-- [ ] Dialog: flag list, "Look closely" state, Cancel primary when warned
-- [ ] G11 first-time-site note, `installedAt`, "Clear site history"
-- [ ] Manual cases M36–M44 pass
+- [x] G8 new unwrappers in `unwrap.ts` (+ tests; Proofpoint v2 only, v3 omitted and recorded in `DECISIONS.md`)
+- [x] G9 `src/lib/flags.ts` (+ tests for every flag and for "no flags")
+- [x] G10 `src/lib/brands.ts` and look-alike check (+ the required tests)
+- [x] Dialog: flag list, "Look closely" state, Cancel primary when warned
+- [x] G11 first-time-site note, `installedAt`, "Clear site history"
+- [x] Manual cases M36–M44 pass (automated in `milestoneC.e2e.ts`; human visual checks for `test-results/M41-360px-flags.png` and `test-results/M42-dark-flags.png`)
 
 ## Milestone D: sender context
 
 - [ ] Verify Gmail sender selectors live; add to `selectors.ts`; record in `DECISIONS.md`
 - [ ] G12 "From" row and `sender-brand` flag (+ tests)
-- [ ] G13 link details disclosure (optional)
-- [ ] Manual cases M45–M47 pass
+- [ ] ~~G13 link details disclosure~~ *(skipped for v0.2.0; backlog)*
+- [ ] Manual cases M45–M47 pass (automate where possible)
 
-## Milestone E: release prep and reach
+## Milestone E: release prep (Chrome v0.2.0)
 
-- [ ] Update `docs/PRIVACY_POLICY.md` (new stored items, sender read at click time) with a new date
-- [ ] Update `docs/STORE_LISTING.md` and the manifest description if needed
-- [ ] Version `0.2.0`; `npm run zip`; run **all** manual cases M1–M52 on the zip
-- [ ] `zip:edge` script; run all cases in Edge
-- [ ] Firefox build: gecko id; run all cases in Firefox
-- [ ] Outlook web: wait for owner-supplied DOM; do not start without it
+- [ ] Update `docs/PRIVACY_POLICY.md` with a new date: trusted sites (synced through the browser account), snooze setting, weekly checked/cancelled counts, hashed site history, install date, selector health status, sender name/address read at click time and never stored
+- [ ] Update `docs/STORE_LISTING.md` (description of the new features; permission justification for `host_permissions` and the keyboard shortcut) and the manifest description if needed
+- [ ] Version `0.2.0` in `package.json`; `npm run zip`
+- [ ] All automated suites pass on the final build: `npm run compile`, `npm test`, `npm run e2e`, `npm run e2e:live`
+- [ ] Release checklist in `docs/RELEASE.md`: upload the zip, choose "publish manually after review", then the owner's human checks with `npm run e2e:manual` (see `e2e/README.md`) on the submitted build, then Publish
+
+## After the Chrome release (separate updates, not part of v0.2.0)
+
+Do not start these until the owner says so.
+
+- [ ] Edge: `zip:edge` script (`wxt zip -b edge`); run the suites against an Edge build; owner submits to Edge Add-ons
+- [ ] Firefox: `build:firefox`, `browser_specific_settings.gecko.id`, a Firefox test run of all cases
+- [ ] Outlook on the web: wait for owner-supplied DOM; do not start without it
+- [ ] G13 link details disclosure
+- [ ] Proofpoint v3 unwrapping, once test vectors can be verified

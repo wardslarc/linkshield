@@ -162,6 +162,18 @@ body {
   word-break: break-word;
 }
 
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-status {
+  font-size: 13px;
+  color: #475569;
+}
+
 @media (prefers-color-scheme: dark) {
   body {
     background: #0f172a;

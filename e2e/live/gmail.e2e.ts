@@ -28,7 +28,11 @@ test('live: Gmail selectors still find the message body and links pause', async 
   await expect(gmail).toHaveURL(/#search\//);
 
   // Only a row that shows the test subject. Gmail's row class is minified; update if it changes.
-  const testRow = gmail.locator('[role="main"] tr.zA', { hasText: 'LinkPause test' }).first();
+  // Gmail keeps the previous (hidden) inbox list in the page; only use visible search rows.
+  const testRow = gmail
+    .locator('[role="main"] tr.zA', { hasText: 'LinkPause test' })
+    .filter({ visible: true })
+    .first();
   await expect(testRow, `No "LinkPause test" email from ${settings.sender} in the test inbox`).toBeVisible({
     timeout: 30_000,
   });
@@ -40,8 +44,23 @@ test('live: Gmail selectors still find the message body and links pause', async 
 
   await testRow.click();
 
-  // Check who sent the opened email before touching any link in it.
-  const senderEl = gmail.locator('[role="main"] span.gD[email]').first();
+  // Gmail groups emails with the same subject into one conversation. Use only the newest
+  // message (the last expanded one), so an older test email can never be the one clicked.
+  // Gmail renders the conversation in steps; wait until the message count stops changing.
+  const messages = gmail.locator('[role="main"] div.adn');
+  await expect(messages.first()).toBeVisible({ timeout: 30_000 });
+  let previousCount = -1;
+  for (let i = 0; i < 20; i++) {
+    const count = await messages.count();
+    if (count === previousCount) break;
+    previousCount = count;
+    await gmail.waitForTimeout(500);
+  }
+  const message = messages.last();
+  await expect(message, 'Could not find the opened message').toBeVisible({ timeout: 30_000 });
+
+  // Check who sent that message before touching any link in it.
+  const senderEl = message.locator('span.gD[email]').first();
   await expect(senderEl, 'Could not find the sender of the opened email').toBeVisible({ timeout: 30_000 });
   const senderEmail = ((await senderEl.getAttribute('email')) ?? '').toLowerCase();
   expect(senderEmail, 'Opened email is not from the test sender. Not clicking anything.').toBe(
@@ -49,7 +68,7 @@ test('live: Gmail selectors still find the message body and links pause', async 
   );
 
   // Same selectors as src/lib/selectors.ts (Gmail).
-  const body = gmail.locator('div.a3s, div.ii.gt').first();
+  const body = message.locator('div.a3s, div.ii.gt').first();
   await expect(body, 'Message body selector no longer matches Gmail').toBeVisible({ timeout: 30_000 });
 
   // G4: open conversation has [role="main"] and a >=16-char alphanumeric last hash segment.

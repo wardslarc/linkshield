@@ -1,3 +1,5 @@
+import type { Flag } from './flags';
+
 export const DIALOG_HOST_ID = 'linkpause-dialog-host';
 
 export interface DialogOptions {
@@ -6,6 +8,7 @@ export interface DialogOptions {
   fullUrl: string;
   displayText: string;
   wrapped: boolean;
+  flags?: Flag[];
   contextInvalidated?: boolean;
   showTrustCheckbox?: boolean;
   onOpen: (trustDomain: boolean) => void;
@@ -59,6 +62,11 @@ const DIALOG_STYLES = `
     margin-bottom: 8px;
   }
 
+  .lp-badge-warn {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
   .lp-title {
     margin: 0 0 16px 0;
     font-size: 18px;
@@ -90,6 +98,54 @@ const DIALOG_STYLES = `
   .lp-registrable {
     font-weight: 800;
     color: #0f172a;
+  }
+
+  .lp-flags {
+    list-style: none;
+    margin: 0 0 12px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lp-flag {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .lp-flag-warn {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+
+  .lp-flag-info {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+  }
+
+  .lp-flag-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+    background: #dc2626;
+    color: #ffffff;
   }
 
   .lp-url {
@@ -215,6 +271,11 @@ const DIALOG_STYLES = `
       color: #fef3c7;
     }
 
+    .lp-badge-warn {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+
     .lp-title {
       color: #f8fafc;
     }
@@ -228,6 +289,23 @@ const DIALOG_STYLES = `
     }
 
     .lp-registrable {
+      color: #ffffff;
+    }
+
+    .lp-flag-warn {
+      background: #450a0a;
+      border-color: #991b1b;
+      color: #fecaca;
+    }
+
+    .lp-flag-info {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    .lp-flag-mark {
+      background: #ef4444;
       color: #ffffff;
     }
 
@@ -337,9 +415,12 @@ export function showLinkPauseDialog(options: DialogOptions): void {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'lp-dialog-title');
 
+  const flags = options.flags ?? [];
+  const hasWarn = flags.some((flag) => flag.severity === 'warn');
+
   const badge = document.createElement('span');
-  badge.className = 'lp-badge';
-  badge.textContent = 'Paused';
+  badge.className = hasWarn ? 'lp-badge lp-badge-warn' : 'lp-badge';
+  badge.textContent = hasWarn ? 'Look closely' : 'Paused';
 
   const title = document.createElement('h2');
   title.id = 'lp-dialog-title';
@@ -375,10 +456,49 @@ export function showLinkPauseDialog(options: DialogOptions): void {
   shownAsValue.className = 'lp-shown-as';
   shownAsValue.textContent = options.displayText;
 
-  dialog.append(badge, title, goesToLabel, hostHeading, urlBox, shownAsLabel, shownAsValue);
+  dialog.append(badge, title, goesToLabel, hostHeading);
+
+  if (flags.length > 0) {
+    const flagList = document.createElement('ul');
+    flagList.className = 'lp-flags';
+    for (const flag of flags) {
+      const item = document.createElement('li');
+      item.className = flag.severity === 'warn' ? 'lp-flag lp-flag-warn' : 'lp-flag lp-flag-info';
+      item.dataset.flagId = flag.id;
+
+      if (flag.severity === 'warn') {
+        const mark = document.createElement('span');
+        mark.className = 'lp-flag-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = '!';
+        item.appendChild(mark);
+      }
+
+      const textSpan = document.createElement('span');
+      if (flag.segments && flag.segments.length > 0) {
+        for (const segment of flag.segments) {
+          if (segment.bold) {
+            const strong = document.createElement('strong');
+            strong.textContent = segment.text;
+            textSpan.appendChild(strong);
+          } else {
+            textSpan.append(segment.text);
+          }
+        }
+      } else {
+        textSpan.textContent = flag.message;
+      }
+
+      item.appendChild(textSpan);
+      flagList.appendChild(item);
+    }
+    dialog.appendChild(flagList);
+  }
+
+  dialog.append(urlBox, shownAsLabel, shownAsValue);
 
   let trustCheckbox: HTMLInputElement | null = null;
-  if (options.showTrustCheckbox && options.registrable) {
+  if (options.showTrustCheckbox && !hasWarn && options.registrable) {
     const trustLabel = document.createElement('label');
     trustLabel.className = 'lp-trust-row';
 
@@ -416,7 +536,7 @@ export function showLinkPauseDialog(options: DialogOptions): void {
 
   const cancelBtn = document.createElement('button');
   cancelBtn.type = 'button';
-  cancelBtn.className = 'lp-btn';
+  cancelBtn.className = hasWarn ? 'lp-btn lp-btn-primary' : 'lp-btn';
   cancelBtn.textContent = 'Cancel';
 
   const copyBtn = document.createElement('button');
@@ -426,8 +546,8 @@ export function showLinkPauseDialog(options: DialogOptions): void {
 
   const openBtn = document.createElement('button');
   openBtn.type = 'button';
-  openBtn.className = 'lp-btn lp-btn-primary';
-  openBtn.textContent = 'Open link';
+  openBtn.className = hasWarn ? 'lp-btn' : 'lp-btn lp-btn-primary';
+  openBtn.textContent = hasWarn ? 'Open anyway' : 'Open link';
 
   actions.append(cancelBtn, copyBtn, openBtn);
   dialog.appendChild(actions);
@@ -510,5 +630,9 @@ export function showLinkPauseDialog(options: DialogOptions): void {
   activeCleanup = cleanup;
   document.body.appendChild(host);
   window.addEventListener('keydown', handleKeyDown, true);
-  openBtn.focus();
+  if (hasWarn) {
+    cancelBtn.focus();
+  } else {
+    openBtn.focus();
+  }
 }

@@ -57,6 +57,15 @@ const GMAIL_URL_PATTERN = 'https://mail.google.com/*';
 
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async (details) => {
+    if (details.reason === 'install') {
+      await browser.storage.local.set({ installedAt: Date.now() });
+    } else if (details.reason === 'update') {
+      const existing = await browser.storage.local.get('installedAt');
+      if (typeof existing.installedAt !== 'number') {
+        await browser.storage.local.set({ installedAt: Date.now() });
+      }
+    }
+
     if (details.reason !== 'install' && details.reason !== 'update') {
       return;
     }

@@ -97,6 +97,9 @@ export async function guardLiveContext(context: BrowserContext, blocked: string[
       return route.continue();
     }
     blocked.push(url.href);
+    if (isMainFrame) {
+      console.warn(`[live guard] blocked page load: ${url.origin}${url.pathname}`);
+    }
     return route.abort('blockedbyclient');
   });
 }

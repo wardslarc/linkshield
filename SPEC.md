@@ -246,11 +246,13 @@ Dialog changes:
 - Dialog shows a row "From: {name} <{email}>" above the buttons. Read only at click time; never stored.
 - `sender-brand` flag (G9): the display name contains a brand `name` or `key` as a whole word, and the sender's registrable domain is not in that brand's `domains`. If the sender element is not found, omit the row and the flag silently.
 
-#### G13. Link details (optional, last)
+#### G13. Link details (optional; moved after the Chrome v0.2.0 release)
 
 - A "Show details" disclosure under the full URL listing the path and each query parameter (name = decoded value), one per line, `textContent` only. Collapsed by default.
 
-### Milestone E: reach
+### Milestone E: reach (after the Chrome v0.2.0 release)
+
+Chrome v0.2.0 ships after Milestone D plus the release prep in `PLAN.md`. The items below are separate later updates; do not start them until the owner says so.
 
 - **Edge:** add `zip:edge` script (`wxt zip -b edge`); load in Edge and run all manual cases. Store submission is done by the owner.
 - **Outlook on the web (owner-assisted):** the Phase 2 Outlook item. Needs the owner to share message-body HTML from outlook.live.com / outlook.office.com; then fill `MAIL_BODY_SELECTORS.outlook`, add host matches, run cases. Ask before adding host permissions.

@@ -91,15 +91,15 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 | M33 | Alt+Shift+L | Toggles protection; popup reflects it | auto (`milestoneB.e2e.ts`: M33 manifest) + human (press `Alt+Shift+L` in Chrome) |
 | M34 | Cancel, Esc, backdrop | `cancelled` goes up by 1 each | auto (`milestoneB.e2e.ts`: M34/M35) |
 | M35 | Open link | `cancelled` unchanged | auto (`milestoneB.e2e.ts`: M34/M35) |
-| M36 | Text `paypal.com`, href `https://example.com` | "Look closely", mismatch row, Cancel focused and primary, "Open anyway" |
-| M37 | Link to `bit.ly/...` | Short-link info row; Paused badge (not "Look closely") |
-| M38 | Proofpoint / Barracuda / Facebook wrapped link | Real site shown, redirect note shown |
-| M39 | Link to `paypa1.com` style host (use a harmless test host you control, or a unit test only) | Look-alike row |
-| M40 | Normal link to a site opened before | Looks exactly like Phase 1 |
-| M41 | Several flags at 360 px wide | Dialog scrolls, buttons usable |
-| M42 | Dark theme with flags | Readable |
-| M43 | New site after the first 7 days (edit `installedAt`) | "You haven't opened this site" row; gone after opening it once |
-| M44 | Options "Clear site history" | Row appears again for previously opened sites |
+| M36 | Text `paypal.com`, href `https://example.com` | "Look closely", mismatch row, Cancel focused and primary, "Open anyway" | auto (`milestoneC.e2e.ts`: M36) |
+| M37 | Link to `bit.ly/...` | Short-link info row; Paused badge (not "Look closely") | auto (`milestoneC.e2e.ts`: M37) |
+| M38 | Proofpoint / Barracuda / Facebook wrapped link | Real site shown, redirect note shown | auto (`milestoneC.e2e.ts`: M38) |
+| M39 | Link to `paypa1.com` style host (use a harmless test host you control, or a unit test only) | Look-alike row | auto (`milestoneC.e2e.ts`: M39; `brands.test.ts`) |
+| M40 | Normal link to a site opened before | Looks exactly like Phase 1 | auto (`milestoneC.e2e.ts`: M40) |
+| M41 | Several flags at 360 px wide | Dialog scrolls, buttons usable | auto (`milestoneC.e2e.ts`: M41) + human (judge `test-results/M41-360px-flags.png`) |
+| M42 | Dark theme with flags | Readable | auto (`milestoneC.e2e.ts`: M42) + human (judge `test-results/M42-dark-flags.png`) |
+| M43 | New site after the first 7 days (edit `installedAt`) | "You haven't opened this site" row; gone after opening it once | auto (`milestoneC.e2e.ts`: M43/M44) |
+| M44 | Options "Clear site history" | Row appears again for previously opened sites | auto (`milestoneC.e2e.ts`: M43/M44) |
 | M45 | Email from yourself | "From" row shows your name and address |
 | M46 | Display name containing "PayPal" from a gmail.com address | `sender-brand` warn |
 | M47 | Sender element missing (DevTools remove) | Dialog works, no From row, no error |

@@ -20,6 +20,16 @@ declare const chrome: {
     getBadgeText(details: { tabId?: number }): Promise<string>;
     setBadgeText(details: { text: string; tabId?: number }): Promise<void>;
   };
+  storage: {
+    local: {
+      get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>;
+      set(items: Record<string, unknown>): Promise<void>;
+    };
+    sync: {
+      get(keys?: string | string[] | Record<string, unknown> | null): Promise<Record<string, unknown>>;
+      set(items: Record<string, unknown>): Promise<void>;
+    };
+  };
   runtime: {
     reload(): void;
     getManifest(): {

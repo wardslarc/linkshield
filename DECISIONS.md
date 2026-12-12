@@ -23,6 +23,8 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 | 2026-12-13 | Still no network calls in v1.1; shortener expansion and Web Risk stay out | "Nothing leaves the device" is the strongest selling point |
 | 2026-12-13 | Already-open Gmail tabs after install/update get a badge and a popup "Refresh Gmail" button, not automatic script injection | Injection would need the `scripting` permission; a visible prompt needs no new permission. Never reload Gmail without the user pressing the button (unsent drafts) |
 | 2026-12-13 | Manifest declares `host_permissions: ["https://mail.google.com/*"]` (G0) | Same host the content script already runs on, so the install warning does not change; makes `tabs.query` by URL and Gmail tab URLs available for the refresh indicator. Added by the coding agent; approved by the owner after the fact |
+| 2026-12-13 | Ship Proofpoint v2 unwrapping only in v1.1; omit Proofpoint v3 | Could not verify full Proofpoint v3 decoder edge cases and test vectors directly from Proofpoint's published open-source decoder; shipping v2 only avoids silent mis-decoding |
+| 2026-12-13 | Ship Chrome v0.2.0 after Milestone D + release prep; Edge, Firefox, Outlook, G13 and Proofpoint v3 become later updates. Upload with "publish manually after review" and run the human checks on the submitted build before publishing | Gets the main features to users sooner; each later item needs its own testing round. Human checks happen before users get the update, not after |
 
 ## Mail site DOM notes
 

@@ -41,6 +41,18 @@
 
         <ul id="trusted-list" class="trusted-list"></ul>
       </section>
+
+      <section class="card" aria-labelledby="history-heading">
+        <h2 id="history-heading" class="section-title">Site history</h2>
+        <p class="section-hint">
+          LinkPause remembers hashes of sites you have opened from emails so it can tell you when a
+          site is new to you. Nothing is stored in readable form or sent anywhere.
+        </p>
+        <div class="history-actions">
+          <button id="clear-history-btn" class="btn" type="button">Clear site history</button>
+          <span id="history-status" class="history-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

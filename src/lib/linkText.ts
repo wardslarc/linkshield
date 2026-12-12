@@ -35,3 +35,12 @@ export function getLinkDisplayText(anchor: HTMLAnchorElement): string {
   const alt = imgWithAlt?.getAttribute('alt') ?? null;
   return formatLinkLabel(anchor.textContent, alt);
 }
+
+export function getLinkFullText(anchor: HTMLAnchorElement): string {
+  const normalizedText = (anchor.textContent ?? '').replace(/\s+/g, ' ').trim();
+  if (normalizedText) {
+    return normalizedText;
+  }
+  const imgWithAlt = anchor.querySelector('img[alt]');
+  return (imgWithAlt?.getAttribute('alt') ?? '').replace(/\s+/g, ' ').trim();
+}

@@ -1,7 +1,15 @@
 import { isDialogHostTarget, showLinkPauseDialog } from '../src/lib/dialog';
 import { splitHost } from '../src/lib/domain';
+import { getFlags } from '../src/lib/flags';
 import { evaluateSelectorHealth, normalizeHealth, shouldUpdateHealth } from '../src/lib/health';
-import { getLinkDisplayText } from '../src/lib/linkText';
+import { getLinkDisplayText, getLinkFullText } from '../src/lib/linkText';
+import {
+  FIRST_TIME_SITE_MESSAGE,
+  addSeenSiteHash,
+  hashRegistrableDomain,
+  normalizeSeenSites,
+  shouldShowFirstTimeSiteNote,
+} from '../src/lib/seenSites';
 import { isProtectionActive, normalizeSnoozeUntil } from '../src/lib/snooze';
 import {
   GMAIL_MAIN_SELECTOR,
@@ -88,6 +96,8 @@ export default defineContentScript({
     let enabled = true;
     let snoozeUntil = 0;
     let trustedDomains: string[] = [];
+    let seenSites: string[] = [];
+    let installedAt: number | undefined;
     const selectors = getMailBodySelectors(window.location.hostname);
 
     browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -119,19 +129,39 @@ export default defineContentScript({
         trustedDomains = [];
       });
 
+    browser.storage.local
+      .get({ seenSites: [], installedAt: undefined })
+      .then((result) => {
+        seenSites = normalizeSeenSites(result.seenSites);
+        installedAt = typeof result.installedAt === 'number' ? result.installedAt : undefined;
+      })
+      .catch(() => {
+        seenSites = [];
+        installedAt = undefined;
+      });
+
     browser.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== 'sync') {
-        return;
-      }
-      if (changes.enabled) {
-        enabled =
-          typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
-      }
-      if (changes.snoozeUntil) {
-        snoozeUntil = normalizeSnoozeUntil(changes.snoozeUntil.newValue);
-      }
-      if (changes.trustedDomains) {
-        trustedDomains = normalizeTrustedDomainsList(changes.trustedDomains.newValue);
+      if (areaName === 'sync') {
+        if (changes.enabled) {
+          enabled =
+            typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
+        }
+        if (changes.snoozeUntil) {
+          snoozeUntil = normalizeSnoozeUntil(changes.snoozeUntil.newValue);
+        }
+        if (changes.trustedDomains) {
+          trustedDomains = normalizeTrustedDomainsList(changes.trustedDomains.newValue);
+        }
+      } else if (areaName === 'local') {
+        if (changes.seenSites) {
+          seenSites = normalizeSeenSites(changes.seenSites.newValue);
+        }
+        if (changes.installedAt) {
+          installedAt =
+            typeof changes.installedAt.newValue === 'number'
+              ? changes.installedAt.newValue
+              : undefined;
+        }
       }
     });
 
@@ -167,7 +197,19 @@ export default defineContentScript({
       }
     };
 
-    const handleTrigger = (
+    const recordSeenSite = async (siteHash: string): Promise<void> => {
+      try {
+        const result = await browser.storage.local.get('seenSites');
+        const current = normalizeSeenSites(result.seenSites);
+        const next = addSeenSiteHash(current, siteHash);
+        seenSites = next;
+        await browser.storage.local.set({ seenSites: next });
+      } catch {
+        // Non-fatal: never block opening the link if local storage fails.
+      }
+    };
+
+    const handleTrigger = async (
       event: MouseEvent | KeyboardEvent,
       active: boolean,
       newWindow = false,
@@ -192,6 +234,24 @@ export default defineContentScript({
 
       const { subdomain, registrable } = splitHost(unwrapped.url);
       const displayText = getLinkDisplayText(match.anchor);
+      const fullLinkText = getLinkFullText(match.anchor);
+      const flags = getFlags({ url: unwrapped.url, linkText: fullLinkText });
+      let siteHash = '';
+      if (registrable) {
+        try {
+          siteHash = await hashRegistrableDomain(registrable);
+          if (shouldShowFirstTimeSiteNote(installedAt, seenSites, siteHash)) {
+            flags.push({
+              id: 'first-time',
+              severity: 'info',
+              message: FIRST_TIME_SITE_MESSAGE,
+            });
+          }
+        } catch {
+          siteHash = '';
+        }
+      }
+      const hasWarn = flags.some((flag) => flag.severity === 'warn');
       const contextInvalidated = isExtensionContextInvalidated();
 
       showLinkPauseDialog({
@@ -200,14 +260,18 @@ export default defineContentScript({
         fullUrl: unwrapped.url,
         displayText,
         wrapped: unwrapped.wrapped,
+        flags,
         contextInvalidated,
-        showTrustCheckbox: canOfferTrustCheckbox(registrable, false),
+        showTrustCheckbox: canOfferTrustCheckbox(registrable, hasWarn),
         onCancel: () => {
           void recordDialogCancelled();
         },
         onOpen: (trustDomain) => {
           if (trustDomain && registrable) {
             void saveTrustedDomain(registrable);
+          }
+          if (siteHash) {
+            void recordSeenSite(siteHash);
           }
           if (isExtensionContextInvalidated()) {
             window.open(unwrapped.url, '_blank', 'noopener,noreferrer');

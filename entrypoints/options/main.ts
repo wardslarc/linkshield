@@ -11,6 +11,8 @@ async function initOptions(): Promise<void> {
   const errorEl = document.getElementById('error-msg');
   const emptyEl = document.getElementById('empty-state');
   const listEl = document.getElementById('trusted-list');
+  const clearHistoryBtn = document.getElementById('clear-history-btn') as HTMLButtonElement | null;
+  const historyStatusEl = document.getElementById('history-status');
 
   let currentDomains: string[] = [];
 
@@ -86,6 +88,13 @@ async function initOptions(): Promise<void> {
     showError(null);
     input.value = '';
     await browser.storage.sync.set({ trustedDomains: result.domains });
+  });
+
+  clearHistoryBtn?.addEventListener('click', async () => {
+    await browser.storage.local.set({ seenSites: [] });
+    if (historyStatusEl) {
+      historyStatusEl.textContent = 'Site history cleared.';
+    }
   });
 }
 

@@ -7,6 +7,7 @@ Two kinds of tests, both loading the **built** extension (`npm run build` runs f
 | `npm run e2e` | Fake Gmail page (`e2e/fixtures/gmail.html`) served at `https://mail.google.com`. All other network is blocked. Headless. | No |
 | `HEADED=1 npm run e2e` | Same, with a visible window | No |
 | `npm run e2e:login` | Opens Chromium so you can sign in to the **test** Gmail account by hand. Run once (or when the session expires) | You type it |
+| `npm run e2e:manual` | Opens Chromium **by hand** with the test account and the built extension loaded, for the human checks. Not automated and not guarded: links you open really load. Close it before `e2e:live` | Yes |
 | `npm run e2e:live` | Real Gmail in that saved session: checks the selectors and that a body link pauses. Visible window | Yes |
 
 ## Use a dedicated test Gmail account
@@ -44,3 +45,18 @@ Same folder as `wxt.config.ts` (`/mnt/c/.../dist-chrome` on WSL). Override with 
 - Live tests go in `e2e/live/*.e2e.ts` and use `liveTest`. Keep them read-only.
 - The dialog is in an open shadow root; `dialog(page)` returns its locator.
 - The popup is at `chrome-extension://<id>/popup.html` (`openPopup()`); the options page will be `options.html`.
+
+## Human checks in Chromium (`npm run e2e:manual`)
+
+Use this for the cases the automated tests can't cover:
+
+| Case | How |
+|---|---|
+| M23 | Shift + right-click a link in the "LinkPause test" email → Chromium's own menu appears, no dialog |
+| M25 | Drag a link from the email onto the tab bar → nothing happens |
+| M33 | Press Alt+Shift+L → protection turns off; popup shows it; press again → on |
+| M48 (update) | With Gmail open, go to `chrome://extensions` and click the reload icon on LinkPause → `!` badge on the Gmail tab; popup says to refresh |
+| M48 (install) | In `chrome://extensions`, remove LinkPause, turn on Developer mode, "Load unpacked" and pick the build folder while Gmail is open → `!` badge on the Gmail tab |
+| Final zip | `npm run zip`, unzip it somewhere, "Load unpacked" that folder, and repeat a few cases |
+
+Leave the extension's settings as you found them: un-trust any site you trusted (Settings page) and turn protection back on, or `npm run e2e:live` may fail. Never trust example.com/.org/.net in this profile.

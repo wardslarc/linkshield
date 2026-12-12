@@ -16,7 +16,8 @@
     "postinstall": "wxt prepare",
     "e2e": "npm run build && playwright test --project=fixture",
     "e2e:login": "node e2e/live/login.mjs",
-    "e2e:live": "npm run build && playwright test --project=live gmail.e2e"
+    "e2e:live": "npm run build && playwright test --project=live gmail.e2e",
+    "e2e:manual": "npm run build && node e2e/live/manual.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

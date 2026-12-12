@@ -6,19 +6,66 @@ export interface UnwrapResult {
 }
 
 /**
- * Extracts the target URL if `parsed` is a known Phase 1 mail/search redirect:
+ * Decodes a Proofpoint v2 `u` parameter: `-` -> `%`, `_` -> `/`, then percent-decode.
+ * Returns `null` if decoding fails.
+ */
+function decodeProofpointV2(raw: string | null): string | null {
+  if (!raw) {
+    return null;
+  }
+  const normalized = raw.replace(/-/g, '%').replace(/_/g, '/');
+  try {
+    return decodeURIComponent(normalized);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Extracts the target URL if `parsed` is a known mail/search redirect:
  * - Google redirect: `google.com` or `www.google.com` with path `/url` and `q` or `url` query param
  * - Outlook Safe Links: host ending in `.safelinks.protection.outlook.com` with `url` query param
+ * - Proofpoint v2: `urldefense.proofpoint.com` with path `/v2/url` and `u` query param
+ * - Barracuda: `linkprotect.cudasvc.com` with path `/url` and `a` query param
+ * - Facebook: `l.facebook.com` or `lm.facebook.com` with path `/l.php` and `u` query param
+ * - LinkedIn: `www.linkedin.com` with path `/redir/redirect` and `url` query param
+ * - Slack: `slack-redir.net` with path `/link` and `url` query param
+ * - YouTube: `www.youtube.com` with path `/redirect` and `q` query param
  */
 function extractRedirectTarget(parsed: URL): string | null {
   const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname;
 
-  if ((host === 'www.google.com' || host === 'google.com') && parsed.pathname === '/url') {
+  if ((host === 'www.google.com' || host === 'google.com') && path === '/url') {
     return parsed.searchParams.get('q') ?? parsed.searchParams.get('url');
   }
 
   if (host.endsWith('.safelinks.protection.outlook.com')) {
     return parsed.searchParams.get('url');
+  }
+
+  if (host === 'urldefense.proofpoint.com' && path === '/v2/url') {
+    return decodeProofpointV2(parsed.searchParams.get('u'));
+  }
+
+  if (host === 'linkprotect.cudasvc.com' && path === '/url') {
+    return parsed.searchParams.get('a');
+  }
+
+  if ((host === 'l.facebook.com' || host === 'lm.facebook.com') && path === '/l.php') {
+    return parsed.searchParams.get('u');
+  }
+
+  if (host === 'www.linkedin.com' && path === '/redir/redirect') {
+    return parsed.searchParams.get('url');
+  }
+
+  if (host === 'slack-redir.net' && path === '/link') {
+    return parsed.searchParams.get('url');
+  }
+
+  if (host === 'www.youtube.com' && path === '/redirect') {
+    return parsed.searchParams.get('q');
   }
 
   return null;
