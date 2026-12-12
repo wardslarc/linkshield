@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Inbox - Fake Gmail (LinkPause e2e fixture)</title>
+  </head>
+  <!--
+    Minimal stand-in for Gmail's DOM, served at https://mail.google.com by the e2e fixture.
+    Mirror the real class names in src/lib/selectors.ts. When Gmail's markup changes,
+    update this file together with selectors.ts (and check with `npm run e2e:live`).
+  -->
+  <body>
+    <nav id="sidebar">
+      <a id="sidebar-link" href="https://mail.google.com/mail/u/0/#sent">Sent</a>
+      <a id="outside-link" href="https://example.com/outside">Outside body</a>
+    </nav>
+    <div role="main">
+      <div class="adn" id="message-1">
+        <span class="gD" email="newsletter@example.com" name="Example News">Example News</span>
+        <div class="ii gt">
+          <div class="a3s">
+            <p><a id="text-link" href="https://www.example.com/a">Read the article</a></p>
+            <table><tr><td>
+              <a id="button-link" href="https://shop.example.co.uk/deal"><table><tr><td><span>Shop now</span></td></tr></table></a>
+            </td></tr></table>
+            <p><a id="image-link" href="https://example.org/img"><img alt="Company logo" width="40" height="20" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></a></p>
+            <p><a id="image-noalt-link" href="https://example.org/img2"><img width="40" height="20" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></a></p>
+            <p><a id="redirect-link" href="https://www.google.com/url?q=https://example.net/real&amp;sa=D">Wrapped link</a></p>
+            <p><a id="mismatch-link" href="https://login-secure.example.xyz/verify">paypal.com</a></p>
+            <p><a id="mailto-link" href="mailto:someone@example.com">Email us</a></p>
+            <p><a id="anchor-link" href="#section">Jump</a></p>
+            <p><a id="html-text-link" href="https://example.com/x">&lt;b&gt;bold&lt;/b&gt; &lt;script&gt;alert(1)&lt;/script&gt;</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -32,3 +32,9 @@ store-assets/light.png
 store-assets/dark.png
 store-assets/pop up *.png
 *:Zone.Identifier
+
+# Playwright
+test-results/
+playwright-report/
+.linkpause-e2e-profile/
+e2e/live-settings.json

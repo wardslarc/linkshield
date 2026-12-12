@@ -1,0 +1,29 @@
+<!-- LinkPause live test email. Subject: "LinkPause test". Every link points (after unwrapping) to example.com / example.org / example.net only. Never write a bare domain in plain text: Gmail turns it into a link. To send by hand: open this file in a browser, select all (Ctrl+A), copy, paste into a Gmail compose window. When sending through the Gmail API instead, inline images must use src="cid:att0" with an inline attachment. -->
+<div style="font-family:Arial,sans-serif;max-width:560px">
+  <p>This is an automated test email for the LinkPause extension. All links go to example.com, example.org or example.net.</p>
+
+  <p>M1 text link: <a href="https://www.example.com/article">Read the article</a></p>
+
+  <p>M2 button-style link:</p>
+  <table role="presentation" cellpadding="0" cellspacing="0"><tr><td>
+    <a href="https://shop.example.org/deal" style="text-decoration:none">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="background:#1d4ed8;color:#ffffff;padding:12px 20px;border-radius:6px;font-weight:bold">Shop now</td>
+      </tr></table>
+    </a>
+  </td></tr></table>
+
+  <p>M3 image link: <a href="https://example.net/image-link"><img src="https://raw.githubusercontent.com/wardslarc/linkshield/main/public/icon/48.png" alt="Company logo" width="48" height="48"></a></p>
+
+  <p>M7 mismatch (the link text names a different site than where it really goes): <a href="https://login.example.org/verify">paypal.com</a></p>
+
+  <p>F3 Google redirect: <a href="https://www.google.com/url?q=https://example.net/real&amp;sa=D">Wrapped link</a></p>
+
+  <p>F3 Outlook Safe Link: <a href="https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fsafelink&amp;data=x">Safe Link</a></p>
+
+  <p>M11 mailto (not intercepted): <a href="mailto:nobody@example.com">Email us</a></p>
+
+  <p>M20 long URL: <a href="https://example.com/very/long/path?one=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&amp;two=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&amp;three=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&amp;four=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd">Long link</a></p>
+
+  <p>M21 HTML-looking text: <a href="https://example.com/x">&lt;b&gt;bold&lt;/b&gt; &lt;script&gt;alert(1)&lt;/script&gt;</a></p>
+</div>

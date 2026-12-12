@@ -13,9 +13,13 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
     "test": "vitest run",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "e2e": "npm run build && playwright test --project=fixture",
+    "e2e:login": "node e2e/live/login.mjs",
+    "e2e:live": "npm run build && playwright test --project=live gmail.e2e"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "vitest": "^5.1.2",

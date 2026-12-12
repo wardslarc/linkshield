@@ -38,3 +38,60 @@ Tick each box when its definition of done in `GEMINI.md` is met.
 - [x] Review `docs/PRIVACY_POLICY.md` and `docs/STORE_LISTING.md` against the final behaviour
 - [x] `npm run zip`; load the built zip unpacked and run all test cases once more
 - [ ] Screenshots of the dialog and popup for the store listing
+
+---
+
+# Build plan: v1.1
+
+Spec: `SPEC.md` → "v1.1". Build milestones in order. **Stop at the end of each milestone** so the owner can test in Gmail before you go on. Bump `package.json` version to `0.2.0` in Milestone E.
+
+Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when Gmail selectors are touched (A: G4, D: G12). Harness is in `e2e/` (see `e2e/README.md`).
+
+## Testing harness (done 2026-12-13)
+
+- [x] Playwright + Chromium, fake Gmail fixture, Phase 1 e2e tests (M1–M3, M8, M10–M12, M15–M17, M21)
+- [x] Live Gmail login + read-only smoke test (`npm run e2e:login`, `npm run e2e:live`)
+
+## Milestone A: close the bypasses
+
+- [ ] G0 "Refresh Gmail" indicator: PING/READY, install/update badge on open Gmail tabs, popup note + Refresh button, cut-off script fallback for Open link
+- [ ] G1 right-click opens the dialog; Shift + right-click passes through
+- [ ] G2 block dragging body links
+- [ ] G3 Shift + click opens a new window after "Open link"
+- [ ] G4 selector health check: storage, tab badge, popup note; verify the "conversation open" rule on live Gmail and record it in `DECISIONS.md`
+- [ ] `CONTACT_EMAIL` in `config.ts`
+- [ ] Manual cases M22–M27 and M48–M52 pass
+
+## Milestone B: less friction
+
+- [ ] `src/lib/hostLists.ts` with `NON_TRUSTABLE_DOMAINS` and `SHORTENERS` (+ tests for lookups)
+- [ ] `src/lib/trust.ts`: normalise/validate a domain for the trusted list (+ tests)
+- [ ] G5 trusted sites: skip interception, dialog checkbox, options page, popup "Settings" link
+- [ ] G6 snooze (popup) and `Alt+Shift+L` command
+- [ ] G7 `cancelled` counter with migration of old stats (+ tests)
+- [ ] Manual cases M28–M35 pass
+
+## Milestone C: smarter dialog
+
+- [ ] G8 new unwrappers in `unwrap.ts` (+ tests, including Proofpoint v3 vectors)
+- [ ] G9 `src/lib/flags.ts` (+ tests for every flag and for "no flags")
+- [ ] G10 `src/lib/brands.ts` and look-alike check (+ the required tests)
+- [ ] Dialog: flag list, "Look closely" state, Cancel primary when warned
+- [ ] G11 first-time-site note, `installedAt`, "Clear site history"
+- [ ] Manual cases M36–M44 pass
+
+## Milestone D: sender context
+
+- [ ] Verify Gmail sender selectors live; add to `selectors.ts`; record in `DECISIONS.md`
+- [ ] G12 "From" row and `sender-brand` flag (+ tests)
+- [ ] G13 link details disclosure (optional)
+- [ ] Manual cases M45–M47 pass
+
+## Milestone E: release prep and reach
+
+- [ ] Update `docs/PRIVACY_POLICY.md` (new stored items, sender read at click time) with a new date
+- [ ] Update `docs/STORE_LISTING.md` and the manifest description if needed
+- [ ] Version `0.2.0`; `npm run zip`; run **all** manual cases M1–M52 on the zip
+- [ ] `zip:edge` script; run all cases in Edge
+- [ ] Firefox build: gecko id; run all cases in Firefox
+- [ ] Outlook web: wait for owner-supplied DOM; do not start without it

@@ -14,6 +14,14 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 | 2026-12-09 | Google Safe Browsing API not used; Phase 3 threat checks would use Web Risk API | Safe Browsing API is for non-commercial use only |
 | 2026-12-09 | Ship v1 as Gmail-only (`https://mail.google.com/*`); move Outlook web support to v1.1 / Phase 2 | Faster path to shipping and testing v1 with a single minimal host permission; Outlook Safe Links unwrapping code and tests stay in place for forwarded emails and v1.1 |
 | 2026-12-11 | Privacy policy URL is the GitHub file view of `docs/PRIVACY_POLICY.md` in the public repo; contact `linkpause@carlsdaleescalo.com` | No hosting setup; the page is live once `main` is pushed. Replaces the personal-site plan |
+| 2026-12-13 | v1.1 adds hints in the dialog (red flags, look-alikes, sender check), still no verdicts; never call a link "safe" | Partially supersedes "no risk verdicts" from 2026-12-09. Offline hints add value without network calls; a "safe" label would be a promise we cannot keep |
+| 2026-12-13 | Right-click on a body link shows the dialog; Shift + right-click keeps the native menu | Right-click → "Open in new tab" was a full bypass; Shift is a deliberate escape hatch for power users |
+| 2026-12-13 | Trusted sites skip interception entirely, matched on registrable domain; shared-hosting domains (google.com, sharepoint.com, etc.) and shorteners cannot be trusted | Pausing every link causes users to switch the extension off; trusting google.com would also trust phishing on Google Forms/Sites |
+| 2026-12-13 | When any warning is shown, Cancel becomes the primary button and gets focus | The fastest key press should be the safe one when something looks wrong |
+| 2026-12-13 | "First time opening this site" stores SHA-256 hashes of registrable domains locally, capped at 5000, hidden for the first 7 days | Useful signal without a readable browsing list on disk |
+| 2026-12-13 | Selector health check: prefer a missed alarm over a false alarm | False "broken" warnings would teach users to ignore the badge |
+| 2026-12-13 | Still no network calls in v1.1; shortener expansion and Web Risk stay out | "Nothing leaves the device" is the strongest selling point |
+| 2026-12-13 | Already-open Gmail tabs after install/update get a badge and a popup "Refresh Gmail" button, not automatic script injection | Injection would need the `scripting` permission; a visible prompt needs no new permission. Never reload Gmail without the user pressing the button (unsent drafts) |
 
 ## Mail site DOM notes
 

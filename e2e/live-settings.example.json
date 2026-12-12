@@ -1,0 +1,4 @@
+{
+  "sender": "the-address-you-send-test-emails-from@example.com",
+  "safeDomains": ["example.com", "example.org", "example.net"]
+}
