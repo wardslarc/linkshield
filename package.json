@@ -1,6 +1,6 @@
 {
   "name": "linkpause",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "See where email links really go before they open. Every link and button in Gmail waits for your OK.",
   "type": "module",
@@ -17,7 +17,8 @@
     "e2e": "npm run build && playwright test --project=fixture",
     "e2e:login": "node e2e/live/login.mjs",
     "e2e:live": "npm run build && playwright test --project=live gmail.e2e",
-    "e2e:manual": "npm run build && node e2e/live/manual.mjs"
+    "e2e:manual": "npm run build && node e2e/live/manual.mjs",
+    "release": "npm run zip && node scripts/copy-release.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

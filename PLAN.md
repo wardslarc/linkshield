@@ -89,10 +89,10 @@ Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when
 
 ## Milestone E: release prep (Chrome v0.2.0)
 
-- [ ] Update `docs/PRIVACY_POLICY.md` with a new date: trusted sites (synced through the browser account), snooze setting, weekly checked/cancelled counts, hashed site history, install date, selector health status, sender name/address read at click time and never stored
-- [ ] Update `docs/STORE_LISTING.md` (description of the new features; permission justification for `host_permissions` and the keyboard shortcut) and the manifest description if needed
-- [ ] Version `0.2.0` in `package.json`; `npm run zip`
-- [ ] All automated suites pass on the final build: `npm run compile`, `npm test`, `npm run e2e`, `npm run e2e:live`
+- [x] Update `docs/PRIVACY_POLICY.md` with a new date: trusted sites (synced through the browser account), snooze setting, weekly checked/cancelled counts, hashed site history, install date, selector health status, sender name/address read at click time and never stored
+- [x] Update `docs/STORE_LISTING.md` (description of the new features; permission justification for `host_permissions` and the keyboard shortcut) and the manifest description if needed
+- [x] Version `0.2.0` in `package.json`; `npm run zip`
+- [x] All automated suites pass on the final build: `npm run compile`, `npm test`, `npm run e2e`, `npm run e2e:live`
 - [ ] Release checklist in `docs/RELEASE.md`: upload the zip, choose "publish manually after review", then the owner's human checks with `npm run e2e:manual` (see `e2e/README.md`) on the submitted build, then Publish
 
 ## After the Chrome release (separate updates, not part of v0.2.0)
