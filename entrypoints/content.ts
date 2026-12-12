@@ -2,12 +2,19 @@ import { isDialogHostTarget, showLinkPauseDialog } from '../src/lib/dialog';
 import { splitHost } from '../src/lib/domain';
 import { evaluateSelectorHealth, normalizeHealth, shouldUpdateHealth } from '../src/lib/health';
 import { getLinkDisplayText } from '../src/lib/linkText';
+import { isProtectionActive, normalizeSnoozeUntil } from '../src/lib/snooze';
 import {
   GMAIL_MAIN_SELECTOR,
   getMailBodySelectors,
   isGmailConversationHash,
 } from '../src/lib/selectors';
-import { incrementStats } from '../src/lib/stats';
+import { incrementCancelledStats, incrementStats } from '../src/lib/stats';
+import {
+  addTrustedDomain,
+  canOfferTrustCheckbox,
+  isUrlTrusted,
+  normalizeTrustedDomainsList,
+} from '../src/lib/trust';
 import { unwrap } from '../src/lib/unwrap';
 
 const HEALTH_CHECK_DELAY_MS = 2000;
@@ -79,6 +86,8 @@ export default defineContentScript({
   matches: ['https://mail.google.com/*'],
   main() {
     let enabled = true;
+    let snoozeUntil = 0;
+    let trustedDomains: string[] = [];
     const selectors = getMailBodySelectors(window.location.hostname);
 
     browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -98,18 +107,31 @@ export default defineContentScript({
     }
 
     browser.storage.sync
-      .get({ enabled: true })
+      .get({ enabled: true, snoozeUntil: 0, trustedDomains: [] })
       .then((result) => {
         enabled = typeof result.enabled === 'boolean' ? result.enabled : true;
+        snoozeUntil = normalizeSnoozeUntil(result.snoozeUntil);
+        trustedDomains = normalizeTrustedDomainsList(result.trustedDomains);
       })
       .catch(() => {
         enabled = true;
+        snoozeUntil = 0;
+        trustedDomains = [];
       });
 
     browser.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName === 'sync' && changes.enabled) {
+      if (areaName !== 'sync') {
+        return;
+      }
+      if (changes.enabled) {
         enabled =
           typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
+      }
+      if (changes.snoozeUntil) {
+        snoozeUntil = normalizeSnoozeUntil(changes.snoozeUntil.newValue);
+      }
+      if (changes.trustedDomains) {
+        trustedDomains = normalizeTrustedDomainsList(changes.trustedDomains.newValue);
       }
     });
 
@@ -123,12 +145,34 @@ export default defineContentScript({
       }
     };
 
+    const recordDialogCancelled = async (): Promise<void> => {
+      try {
+        const result = await browser.storage.local.get('stats');
+        const next = incrementCancelledStats(result.stats);
+        await browser.storage.local.set({ stats: next });
+      } catch {
+        // Non-fatal: never block closing if local storage fails.
+      }
+    };
+
+    const saveTrustedDomain = async (registrable: string): Promise<void> => {
+      try {
+        const result = addTrustedDomain(trustedDomains, registrable);
+        if (result.ok) {
+          trustedDomains = result.domains;
+          await browser.storage.sync.set({ trustedDomains: result.domains });
+        }
+      } catch {
+        // Non-fatal: never block opening the link if sync storage fails.
+      }
+    };
+
     const handleTrigger = (
       event: MouseEvent | KeyboardEvent,
       active: boolean,
       newWindow = false,
     ) => {
-      if (!enabled || event.defaultPrevented) {
+      if (!isProtectionActive(enabled, snoozeUntil) || event.defaultPrevented) {
         return;
       }
 
@@ -137,11 +181,15 @@ export default defineContentScript({
         return;
       }
 
+      const unwrapped = unwrap(match.targetUrl);
+      if (isUrlTrusted(unwrapped.url, trustedDomains)) {
+        return;
+      }
+
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      const unwrapped = unwrap(match.targetUrl);
       const { subdomain, registrable } = splitHost(unwrapped.url);
       const displayText = getLinkDisplayText(match.anchor);
       const contextInvalidated = isExtensionContextInvalidated();
@@ -153,7 +201,14 @@ export default defineContentScript({
         displayText,
         wrapped: unwrapped.wrapped,
         contextInvalidated,
-        onOpen: () => {
+        showTrustCheckbox: canOfferTrustCheckbox(registrable, false),
+        onCancel: () => {
+          void recordDialogCancelled();
+        },
+        onOpen: (trustDomain) => {
+          if (trustDomain && registrable) {
+            void saveTrustedDomain(registrable);
+          }
           if (isExtensionContextInvalidated()) {
             window.open(unwrapped.url, '_blank', 'noopener,noreferrer');
             return;
@@ -228,10 +283,11 @@ export default defineContentScript({
     window.addEventListener(
       'dragstart',
       (event) => {
-        if (!enabled || event.defaultPrevented) {
+        if (!isProtectionActive(enabled, snoozeUntil) || event.defaultPrevented) {
           return;
         }
-        if (findInterceptableBodyLink(event, selectors)) {
+        const match = findInterceptableBodyLink(event, selectors);
+        if (match && !isUrlTrusted(unwrap(match.targetUrl).url, trustedDomains)) {
           event.preventDefault();
         }
       },

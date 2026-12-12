@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkPause Settings</title>
+    <meta name="manifest.open_in_tab" content="true" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1 class="title">LinkPause Settings</h1>
+        <p class="subtitle">
+          Links to trusted sites open immediately without a pause dialog.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="trusted-heading">
+        <h2 id="trusted-heading" class="section-title">Trusted sites</h2>
+        <p class="section-hint">
+          Enter a website domain (like <code>example.com</code>). Subdomains are included automatically.
+        </p>
+
+        <form id="add-form" class="add-form" novalidate>
+          <input
+            id="domain-input"
+            class="domain-input"
+            type="text"
+            placeholder="example.com"
+            aria-label="Website domain"
+            autocomplete="off"
+          />
+          <button id="add-btn" class="btn btn-primary" type="submit">Add site</button>
+        </form>
+
+        <p id="error-msg" class="error-msg" role="alert" hidden></p>
+
+        <p id="empty-state" class="empty-state" hidden>
+          No trusted sites yet. Every email link will pause before opening.
+        </p>
+
+        <ul id="trusted-list" class="trusted-list"></ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

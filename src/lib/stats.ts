@@ -1,6 +1,7 @@
 export interface WeeklyStats {
   weekStart: string;
   count: number;
+  cancelled: number;
 }
 
 function formatLocalDate(date: Date): string {
@@ -21,22 +22,21 @@ export function getWeekStart(date: Date = new Date()): string {
   return formatLocalDate(localMidnight);
 }
 
-function isValidStats(raw: unknown): raw is WeeklyStats {
+function isNonNegativeNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+}
+
+function isValidStats(raw: unknown): raw is { weekStart: string; count: number; cancelled?: unknown } {
   if (typeof raw !== 'object' || raw === null) {
     return false;
   }
   const candidate = raw as Record<string, unknown>;
-  return (
-    typeof candidate.weekStart === 'string' &&
-    typeof candidate.count === 'number' &&
-    Number.isFinite(candidate.count) &&
-    candidate.count >= 0
-  );
+  return typeof candidate.weekStart === 'string' && isNonNegativeNumber(candidate.count);
 }
 
 /**
- * Returns valid stats for the current week, resetting count to 0 if missing,
- * malformed, or from a different week.
+ * Returns valid stats for the current week, resetting counters to 0 if missing,
+ * malformed, or from a different week. Migrates old stats without `cancelled`.
  */
 export function normalizeStats(raw: unknown, now: Date = new Date()): WeeklyStats {
   const currentWeekStart = getWeekStart(now);
@@ -44,21 +44,36 @@ export function normalizeStats(raw: unknown, now: Date = new Date()): WeeklyStat
     return {
       weekStart: currentWeekStart,
       count: Math.floor(raw.count),
+      cancelled: isNonNegativeNumber(raw.cancelled) ? Math.floor(raw.cancelled) : 0,
     };
   }
   return {
     weekStart: currentWeekStart,
     count: 0,
+    cancelled: 0,
   };
 }
 
 /**
- * Increments the weekly counter by 1, resetting first if a new week has started.
+ * Increments the weekly checked counter by 1, resetting first if a new week has started.
  */
 export function incrementStats(raw: unknown, now: Date = new Date()): WeeklyStats {
   const current = normalizeStats(raw, now);
   return {
     weekStart: current.weekStart,
     count: current.count + 1,
+    cancelled: current.cancelled,
+  };
+}
+
+/**
+ * Increments the weekly cancelled counter by 1, resetting first if a new week has started.
+ */
+export function incrementCancelledStats(raw: unknown, now: Date = new Date()): WeeklyStats {
+  const current = normalizeStats(raw, now);
+  return {
+    weekStart: current.weekStart,
+    count: current.count,
+    cancelled: current.cancelled + 1,
   };
 }

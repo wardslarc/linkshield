@@ -45,20 +45,32 @@
         </span>
       </label>
 
+      <div id="snooze-row" class="snooze-row">
+        <button id="snooze-btn" class="text-btn" type="button">Turn off for 1 hour</button>
+        <div id="snooze-active" class="snooze-active" hidden>
+          <span id="snooze-status" class="snooze-status"></span>
+          <button id="resume-btn" class="text-btn text-btn-strong" type="button">Resume</button>
+        </div>
+      </div>
+
       <p class="stats-row">
-        Links checked this week: <strong id="weekly-count" class="stats-count">0</strong>
+        This week: <strong id="weekly-count" class="stats-count">0</strong> links checked ·
+        <strong id="weekly-cancelled" class="stats-count">0</strong> cancelled
       </p>
 
       <footer class="footer">
         <span id="version" class="version"></span>
-        <a
-          id="privacy-link"
-          class="privacy-link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Privacy
-        </a>
+        <div class="footer-links">
+          <button id="settings-link" class="footer-link-btn" type="button">Settings</button>
+          <a
+            id="privacy-link"
+            class="privacy-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Privacy
+          </a>
+        </div>
       </footer>
     </main>
     <script type="module" src="./main.ts"></script>

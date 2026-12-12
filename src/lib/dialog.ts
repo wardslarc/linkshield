@@ -7,7 +7,9 @@ export interface DialogOptions {
   displayText: string;
   wrapped: boolean;
   contextInvalidated?: boolean;
-  onOpen: () => void;
+  showTrustCheckbox?: boolean;
+  onOpen: (trustDomain: boolean) => void;
+  onCancel?: () => void;
 }
 
 const DIALOG_STYLES = `
@@ -135,6 +137,30 @@ const DIALOG_STYLES = `
     color: #78350f;
   }
 
+  .lp-trust-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #1e293b;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .lp-trust-checkbox {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
   .lp-actions {
     display: flex;
     flex-wrap: wrap;
@@ -225,6 +251,12 @@ const DIALOG_STYLES = `
       background: #451a03;
       border-color: #d97706;
       color: #fef3c7;
+    }
+
+    .lp-trust-row {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
     }
 
     .lp-btn {
@@ -345,6 +377,25 @@ export function showLinkPauseDialog(options: DialogOptions): void {
 
   dialog.append(badge, title, goesToLabel, hostHeading, urlBox, shownAsLabel, shownAsValue);
 
+  let trustCheckbox: HTMLInputElement | null = null;
+  if (options.showTrustCheckbox && options.registrable) {
+    const trustLabel = document.createElement('label');
+    trustLabel.className = 'lp-trust-row';
+
+    trustCheckbox = document.createElement('input');
+    trustCheckbox.type = 'checkbox';
+    trustCheckbox.className = 'lp-trust-checkbox';
+
+    const trustText = document.createElement('span');
+    trustText.append('Always open links to ');
+    const domainStrong = document.createElement('strong');
+    domainStrong.textContent = options.registrable;
+    trustText.append(domainStrong, ' without asking');
+
+    trustLabel.append(trustCheckbox, trustText);
+    dialog.appendChild(trustLabel);
+  }
+
   if (options.wrapped) {
     const redirectNote = document.createElement('p');
     redirectNote.className = 'lp-redirect-note';
@@ -383,7 +434,9 @@ export function showLinkPauseDialog(options: DialogOptions): void {
   backdrop.appendChild(dialog);
   shadow.append(style, backdrop);
 
-  const focusableButtons = [cancelBtn, copyBtn, openBtn];
+  const focusableElements: HTMLElement[] = trustCheckbox
+    ? [trustCheckbox, cancelBtn, copyBtn, openBtn]
+    : [cancelBtn, copyBtn, openBtn];
   let copyTimer: number | undefined;
 
   const cleanup = () => {
@@ -396,11 +449,16 @@ export function showLinkPauseDialog(options: DialogOptions): void {
     previousFocus?.focus();
   };
 
+  const cancelAndClose = () => {
+    cleanup();
+    options.onCancel?.();
+  };
+
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      cleanup();
+      cancelAndClose();
       return;
     }
 
@@ -408,26 +466,26 @@ export function showLinkPauseDialog(options: DialogOptions): void {
       event.preventDefault();
       event.stopPropagation();
       const activeEl = shadow.activeElement as HTMLElement | null;
-      const currentIndex = activeEl ? focusableButtons.indexOf(activeEl as HTMLButtonElement) : -1;
+      const currentIndex = activeEl ? focusableElements.indexOf(activeEl) : -1;
       const delta = event.shiftKey ? -1 : 1;
       const nextIndex =
         currentIndex === -1
           ? event.shiftKey
-            ? focusableButtons.length - 1
+            ? focusableElements.length - 1
             : 0
-          : (currentIndex + delta + focusableButtons.length) % focusableButtons.length;
-      focusableButtons[nextIndex]?.focus();
+          : (currentIndex + delta + focusableElements.length) % focusableElements.length;
+      focusableElements[nextIndex]?.focus();
     }
   };
 
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
-      cleanup();
+      cancelAndClose();
     }
   });
 
   cancelBtn.addEventListener('click', () => {
-    cleanup();
+    cancelAndClose();
   });
 
   copyBtn.addEventListener('click', async () => {
@@ -444,8 +502,9 @@ export function showLinkPauseDialog(options: DialogOptions): void {
   });
 
   openBtn.addEventListener('click', () => {
+    const trustDomain = Boolean(trustCheckbox?.checked);
     cleanup();
-    options.onOpen();
+    options.onOpen(trustDomain);
   });
 
   activeCleanup = cleanup;

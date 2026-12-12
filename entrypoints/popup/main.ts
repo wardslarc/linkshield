@@ -1,6 +1,11 @@
 import './style.css';
 import { CONTACT_EMAIL, PRIVACY_POLICY_URL } from '../../src/lib/config';
 import { normalizeHealth } from '../../src/lib/health';
+import {
+  SNOOZE_DURATION_MS,
+  isSnoozed,
+  normalizeSnoozeUntil,
+} from '../../src/lib/snooze';
 import { normalizeStats } from '../../src/lib/stats';
 
 const GMAIL_URL_PREFIX = 'https://mail.google.com/';
@@ -55,8 +60,15 @@ async function pingTab(tabId: number): Promise<boolean> {
 
 async function initPopup(): Promise<void> {
   const toggle = document.getElementById('enabled-toggle') as HTMLInputElement | null;
+  const snoozeRow = document.getElementById('snooze-row');
+  const snoozeBtn = document.getElementById('snooze-btn') as HTMLButtonElement | null;
+  const snoozeActive = document.getElementById('snooze-active');
+  const snoozeStatus = document.getElementById('snooze-status');
+  const resumeBtn = document.getElementById('resume-btn') as HTMLButtonElement | null;
   const countEl = document.getElementById('weekly-count');
+  const cancelledEl = document.getElementById('weekly-cancelled');
   const versionEl = document.getElementById('version');
+  const settingsBtn = document.getElementById('settings-link') as HTMLButtonElement | null;
   const privacyLink = document.getElementById('privacy-link') as HTMLAnchorElement | null;
   const refreshWarning = document.getElementById('refresh-warning');
   const refreshBtn = document.getElementById('refresh-gmail-btn') as HTMLButtonElement | null;
@@ -112,11 +124,39 @@ async function initPopup(): Promise<void> {
   };
 
   const renderCount = (rawStats: unknown) => {
-    if (!countEl) {
+    const stats = normalizeStats(rawStats);
+    if (countEl) {
+      countEl.textContent = String(stats.count);
+    }
+    if (cancelledEl) {
+      cancelledEl.textContent = String(stats.cancelled);
+    }
+  };
+
+  let currentEnabled = true;
+  let currentSnoozeUntil = 0;
+
+  const renderSnooze = () => {
+    if (!snoozeRow || !snoozeBtn || !snoozeActive || !snoozeStatus) {
       return;
     }
-    const stats = normalizeStats(rawStats);
-    countEl.textContent = String(stats.count);
+    if (!currentEnabled) {
+      snoozeRow.hidden = true;
+      return;
+    }
+    snoozeRow.hidden = false;
+    if (isSnoozed(currentSnoozeUntil)) {
+      const localTime = new Date(currentSnoozeUntil).toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+      });
+      snoozeStatus.textContent = `Paused until ${localTime}`;
+      snoozeBtn.hidden = true;
+      snoozeActive.hidden = false;
+    } else {
+      snoozeBtn.hidden = false;
+      snoozeActive.hidden = true;
+    }
   };
 
   const renderHealth = (rawHealth: unknown) => {
@@ -135,31 +175,64 @@ async function initPopup(): Promise<void> {
 
   try {
     const [syncResult, localResult] = await Promise.all([
-      browser.storage.sync.get({ enabled: true }),
+      browser.storage.sync.get({ enabled: true, snoozeUntil: 0 }),
       browser.storage.local.get(['stats', 'health']),
     ]);
 
+    currentEnabled = typeof syncResult.enabled === 'boolean' ? syncResult.enabled : true;
+    currentSnoozeUntil = normalizeSnoozeUntil(syncResult.snoozeUntil);
     if (toggle) {
-      toggle.checked = typeof syncResult.enabled === 'boolean' ? syncResult.enabled : true;
+      toggle.checked = currentEnabled;
     }
+    renderSnooze();
     renderCount(localResult.stats);
     renderHealth(localResult.health);
   } catch {
+    currentEnabled = true;
+    currentSnoozeUntil = 0;
     if (toggle) {
       toggle.checked = true;
     }
+    renderSnooze();
     renderCount(undefined);
     renderHealth(undefined);
   }
 
   toggle?.addEventListener('change', () => {
+    currentEnabled = toggle.checked;
+    renderSnooze();
     void browser.storage.sync.set({ enabled: toggle.checked });
   });
 
+  snoozeBtn?.addEventListener('click', () => {
+    const next = Date.now() + SNOOZE_DURATION_MS;
+    currentSnoozeUntil = next;
+    renderSnooze();
+    void browser.storage.sync.set({ snoozeUntil: next });
+  });
+
+  resumeBtn?.addEventListener('click', () => {
+    currentSnoozeUntil = 0;
+    renderSnooze();
+    void browser.storage.sync.set({ snoozeUntil: 0 });
+  });
+
+  settingsBtn?.addEventListener('click', () => {
+    void browser.runtime.openOptionsPage();
+  });
+
   browser.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === 'sync' && changes.enabled && toggle) {
-      toggle.checked =
-        typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
+    if (areaName === 'sync') {
+      if (changes.enabled && toggle) {
+        currentEnabled =
+          typeof changes.enabled.newValue === 'boolean' ? changes.enabled.newValue : true;
+        toggle.checked = currentEnabled;
+        renderSnooze();
+      }
+      if (changes.snoozeUntil) {
+        currentSnoozeUntil = normalizeSnoozeUntil(changes.snoozeUntil.newValue);
+        renderSnooze();
+      }
     }
     if (areaName === 'local' && changes.stats) {
       renderCount(changes.stats.newValue);

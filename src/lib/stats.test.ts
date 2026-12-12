@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getWeekStart, incrementStats, normalizeStats } from './stats';
+import {
+  getWeekStart,
+  incrementCancelledStats,
+  incrementStats,
+  normalizeStats,
+} from './stats';
 
 describe('getWeekStart', () => {
   it('returns the same date when given a Monday', () => {
@@ -40,10 +45,22 @@ describe('normalizeStats and incrementStats', () => {
   it('increments count within the same week', () => {
     const wednesday = new Date(2026, 3, 15, 10, 0, 0);
     const first = incrementStats(undefined, wednesday);
-    expect(first).toEqual({ weekStart: '2026-04-13', count: 1 });
+    expect(first).toEqual({ weekStart: '2026-04-13', count: 1, cancelled: 0 });
 
     const second = incrementStats(first, new Date(2026, 3, 19, 23, 59, 59));
-    expect(second).toEqual({ weekStart: '2026-04-13', count: 2 });
+    expect(second).toEqual({ weekStart: '2026-04-13', count: 2, cancelled: 0 });
+
+    const cancelled = incrementCancelledStats(second, new Date(2026, 3, 19, 23, 59, 59));
+    expect(cancelled).toEqual({ weekStart: '2026-04-13', count: 2, cancelled: 1 });
+  });
+
+  it('migrates old stats objects without cancelled', () => {
+    const wednesday = new Date(2026, 3, 15, 10, 0, 0);
+    expect(normalizeStats({ weekStart: '2026-04-13', count: 5 }, wednesday)).toEqual({
+      weekStart: '2026-04-13',
+      count: 5,
+      cancelled: 0,
+    });
   });
 
   it('resets count on Sunday-to-Monday rollover', () => {
@@ -51,30 +68,38 @@ describe('normalizeStats and incrementStats', () => {
     const mondayMorning = new Date(2026, 3, 20, 0, 0, 1);
 
     const sundayStats = incrementStats({ weekStart: '2026-04-13', count: 7 }, sundayNight);
-    expect(sundayStats).toEqual({ weekStart: '2026-04-13', count: 8 });
+    expect(sundayStats).toEqual({ weekStart: '2026-04-13', count: 8, cancelled: 0 });
 
     expect(normalizeStats(sundayStats, mondayMorning)).toEqual({
       weekStart: '2026-04-20',
       count: 0,
+      cancelled: 0,
     });
 
     expect(incrementStats(sundayStats, mondayMorning)).toEqual({
       weekStart: '2026-04-20',
       count: 1,
+      cancelled: 0,
     });
   });
 
   it('resets when stored stats are missing or malformed', () => {
     const tuesday = new Date(2026, 3, 14, 8, 0, 0);
 
-    expect(normalizeStats(null, tuesday)).toEqual({ weekStart: '2026-04-13', count: 0 });
+    expect(normalizeStats(null, tuesday)).toEqual({
+      weekStart: '2026-04-13',
+      count: 0,
+      cancelled: 0,
+    });
     expect(normalizeStats({ weekStart: '2026-04-13', count: -5 }, tuesday)).toEqual({
       weekStart: '2026-04-13',
       count: 0,
+      cancelled: 0,
     });
     expect(normalizeStats({ weekStart: 123, count: 'abc' }, tuesday)).toEqual({
       weekStart: '2026-04-13',
       count: 0,
+      cancelled: 0,
     });
   });
 });

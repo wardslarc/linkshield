@@ -64,12 +64,12 @@ Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when
 
 ## Milestone B: less friction
 
-- [ ] `src/lib/hostLists.ts` with `NON_TRUSTABLE_DOMAINS` and `SHORTENERS` (+ tests for lookups)
-- [ ] `src/lib/trust.ts`: normalise/validate a domain for the trusted list (+ tests)
-- [ ] G5 trusted sites: skip interception, dialog checkbox, options page, popup "Settings" link
-- [ ] G6 snooze (popup) and `Alt+Shift+L` command
-- [ ] G7 `cancelled` counter with migration of old stats (+ tests)
-- [ ] Manual cases M28–M35 pass
+- [x] `src/lib/hostLists.ts` with `NON_TRUSTABLE_DOMAINS` and `SHORTENERS` (+ tests for lookups)
+- [x] `src/lib/trust.ts`: normalise/validate a domain for the trusted list (+ tests)
+- [x] G5 trusted sites: skip interception, dialog checkbox, options page, popup "Settings" link
+- [x] G6 snooze (popup) and `Alt+Shift+L` command
+- [x] G7 `cancelled` counter with migration of old stats (+ tests)
+- [x] Manual cases M28–M35 pass (automated in `milestoneB.e2e.ts`; human check for real `Alt+Shift+L` keypress in Chrome)
 
 ## Milestone C: smarter dialog
 

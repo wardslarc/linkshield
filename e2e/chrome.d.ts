@@ -22,5 +22,11 @@ declare const chrome: {
   };
   runtime: {
     reload(): void;
+    getManifest(): {
+      commands?: Record<
+        string,
+        { suggested_key?: { default?: string }; description?: string }
+      >;
+    };
   };
 };

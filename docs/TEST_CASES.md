@@ -83,14 +83,14 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 | M25 | Drag a body link to the tab bar | Nothing happens | auto (`milestoneA.e2e.ts`: M25) + human (confirm real drag to tab bar does nothing in Chrome) |
 | M26 | Shift + click, then Open | Opens in a new window | auto (`milestoneA.e2e.ts`: M26) |
 | M27 | In DevTools, rename every `a3s`/`ii gt` class on an open email, then change conversation | Badge `!` on the tab, popup shows the amber note; open inbox list → no false alarm | auto (`milestoneA.e2e.ts`: M27) |
-| M28 | Tick "Always open links to example.com", Open | Opens; next click on any `*.example.com` link opens with no dialog and no count |
-| M29 | Link to `docs.google.com` | No trust checkbox |
-| M30 | Options page: remove a trusted site | Its links pause again, no reload |
-| M31 | Options page: add `bit.ly` or `google.com` | Refused with a reason |
-| M32 | "Turn off for 1 hour" | Links open normally; popup shows "Paused until …"; Resume restores pausing |
-| M33 | Alt+Shift+L | Toggles protection; popup reflects it |
-| M34 | Cancel, Esc, backdrop | `cancelled` goes up by 1 each |
-| M35 | Open link | `cancelled` unchanged |
+| M28 | Tick "Always open links to example.com", Open | Opens; next click on any `*.example.com` link opens with no dialog and no count | auto (`milestoneB.e2e.ts`: M28) |
+| M29 | Link to `docs.google.com` | No trust checkbox | auto (`milestoneB.e2e.ts`: M29) |
+| M30 | Options page: remove a trusted site | Its links pause again, no reload | auto (`milestoneB.e2e.ts`: M30/M31) |
+| M31 | Options page: add `bit.ly` or `google.com` | Refused with a reason | auto (`milestoneB.e2e.ts`: M30/M31) |
+| M32 | "Turn off for 1 hour" | Links open normally; popup shows "Paused until …"; Resume restores pausing | auto (`milestoneB.e2e.ts`: M32) |
+| M33 | Alt+Shift+L | Toggles protection; popup reflects it | auto (`milestoneB.e2e.ts`: M33 manifest) + human (press `Alt+Shift+L` in Chrome) |
+| M34 | Cancel, Esc, backdrop | `cancelled` goes up by 1 each | auto (`milestoneB.e2e.ts`: M34/M35) |
+| M35 | Open link | `cancelled` unchanged | auto (`milestoneB.e2e.ts`: M34/M35) |
 | M36 | Text `paypal.com`, href `https://example.com` | "Look closely", mismatch row, Cancel focused and primary, "Open anyway" |
 | M37 | Link to `bit.ly/...` | Short-link info row; Paused badge (not "Look closely") |
 | M38 | Proofpoint / Barracuda / Facebook wrapped link | Real site shown, redirect note shown |

@@ -74,6 +74,15 @@ export default defineBackground(() => {
     );
   });
 
+  browser.commands.onCommand.addListener(async (command) => {
+    if (command !== 'toggle-protection') {
+      return;
+    }
+    const result = await browser.storage.sync.get({ enabled: true });
+    const current = typeof result.enabled === 'boolean' ? result.enabled : true;
+    await browser.storage.sync.set({ enabled: !current });
+  });
+
   browser.runtime.onMessage.addListener((message, sender) => {
     if (isReadyMessage(message)) {
       const tabId = sender.tab?.id;
