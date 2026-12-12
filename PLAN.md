@@ -54,13 +54,13 @@ Testing: `npm test` + `npm run e2e` for every milestone; `npm run e2e:live` when
 
 ## Milestone A: close the bypasses
 
-- [ ] G0 "Refresh Gmail" indicator: PING/READY, install/update badge on open Gmail tabs, popup note + Refresh button, cut-off script fallback for Open link
-- [ ] G1 right-click opens the dialog; Shift + right-click passes through
-- [ ] G2 block dragging body links
-- [ ] G3 Shift + click opens a new window after "Open link"
-- [ ] G4 selector health check: storage, tab badge, popup note; verify the "conversation open" rule on live Gmail and record it in `DECISIONS.md`
-- [ ] `CONTACT_EMAIL` in `config.ts`
-- [ ] Manual cases M22–M27 and M48–M52 pass
+- [x] G0 "Refresh Gmail" indicator: PING/READY, install/update badge on open Gmail tabs, popup note + Refresh button, cut-off script fallback for Open link
+- [x] G1 right-click opens the dialog; Shift + right-click passes through
+- [x] G2 block dragging body links
+- [x] G3 Shift + click opens a new window after "Open link"
+- [x] G4 selector health check: storage, tab badge, popup note; verify the "conversation open" rule on live Gmail and record it in `DECISIONS.md`
+- [x] `CONTACT_EMAIL` in `config.ts`
+- [x] Manual cases M22–M27 and M48–M52 pass (automated in `milestoneA.e2e.ts`; human checks for M23 native menu, M25 real drag, and M48 zip install)
 
 ## Milestone B: less friction
 

@@ -1,9 +1,16 @@
 import { isDialogHostTarget, showLinkPauseDialog } from '../src/lib/dialog';
 import { splitHost } from '../src/lib/domain';
+import { evaluateSelectorHealth, normalizeHealth, shouldUpdateHealth } from '../src/lib/health';
 import { getLinkDisplayText } from '../src/lib/linkText';
-import { getMailBodySelectors } from '../src/lib/selectors';
+import {
+  GMAIL_MAIN_SELECTOR,
+  getMailBodySelectors,
+  isGmailConversationHash,
+} from '../src/lib/selectors';
 import { incrementStats } from '../src/lib/stats';
 import { unwrap } from '../src/lib/unwrap';
+
+const HEALTH_CHECK_DELAY_MS = 2000;
 
 function findAnchorInPath(path: EventTarget[]): HTMLAnchorElement | null {
   for (const node of path) {
@@ -38,11 +45,57 @@ function isInsideMailBody(anchor: HTMLAnchorElement, selectors: readonly string[
   return anchor.closest(selectors.join(', ')) !== null;
 }
 
+function findInterceptableBodyLink(
+  event: Event,
+  selectors: readonly string[],
+): { anchor: HTMLAnchorElement; targetUrl: string } | null {
+  const path = event.composedPath();
+  if (isDialogHostTarget(path)) {
+    return null;
+  }
+
+  const anchor = findAnchorInPath(path);
+  if (!anchor || !isInsideMailBody(anchor, selectors)) {
+    return null;
+  }
+
+  const targetUrl = getInterceptableHttpUrl(anchor);
+  if (!targetUrl) {
+    return null;
+  }
+
+  return { anchor, targetUrl };
+}
+
+function isExtensionContextInvalidated(): boolean {
+  try {
+    return !browser.runtime?.id;
+  } catch {
+    return true;
+  }
+}
+
 export default defineContentScript({
   matches: ['https://mail.google.com/*'],
   main() {
     let enabled = true;
     const selectors = getMailBodySelectors(window.location.hostname);
+
+    browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (
+        typeof message === 'object' &&
+        message !== null &&
+        (message as { type?: unknown }).type === 'PING'
+      ) {
+        sendResponse({ ok: true });
+      }
+    });
+
+    try {
+      void Promise.resolve(browser.runtime.sendMessage({ type: 'READY' })).catch(() => {});
+    } catch {
+      // Ignore if extension context is already invalidated.
+    }
 
     browser.storage.sync
       .get({ enabled: true })
@@ -70,23 +123,17 @@ export default defineContentScript({
       }
     };
 
-    const handleTrigger = (event: MouseEvent | KeyboardEvent, active: boolean) => {
+    const handleTrigger = (
+      event: MouseEvent | KeyboardEvent,
+      active: boolean,
+      newWindow = false,
+    ) => {
       if (!enabled || event.defaultPrevented) {
         return;
       }
 
-      const path = event.composedPath();
-      if (isDialogHostTarget(path)) {
-        return;
-      }
-
-      const anchor = findAnchorInPath(path);
-      if (!anchor || !isInsideMailBody(anchor, selectors)) {
-        return;
-      }
-
-      const targetUrl = getInterceptableHttpUrl(anchor);
-      if (!targetUrl) {
+      const match = findInterceptableBodyLink(event, selectors);
+      if (!match) {
         return;
       }
 
@@ -94,9 +141,10 @@ export default defineContentScript({
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      const unwrapped = unwrap(targetUrl);
+      const unwrapped = unwrap(match.targetUrl);
       const { subdomain, registrable } = splitHost(unwrapped.url);
-      const displayText = getLinkDisplayText(anchor);
+      const displayText = getLinkDisplayText(match.anchor);
+      const contextInvalidated = isExtensionContextInvalidated();
 
       showLinkPauseDialog({
         subdomain,
@@ -104,12 +152,26 @@ export default defineContentScript({
         fullUrl: unwrapped.url,
         displayText,
         wrapped: unwrapped.wrapped,
+        contextInvalidated,
         onOpen: () => {
-          void browser.runtime.sendMessage({
-            type: 'OPEN_TAB',
-            url: unwrapped.url,
-            active,
-          });
+          if (isExtensionContextInvalidated()) {
+            window.open(unwrapped.url, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          try {
+            void Promise.resolve(
+              browser.runtime.sendMessage({
+                type: 'OPEN_TAB',
+                url: unwrapped.url,
+                active,
+                ...(newWindow ? { newWindow: true } : {}),
+              }),
+            ).catch(() => {
+              window.open(unwrapped.url, '_blank', 'noopener,noreferrer');
+            });
+          } catch {
+            window.open(unwrapped.url, '_blank', 'noopener,noreferrer');
+          }
         },
       });
       void recordDialogOpened();
@@ -121,8 +183,9 @@ export default defineContentScript({
         if (event.button !== 0) {
           return;
         }
-        const active = !(event.ctrlKey || event.metaKey);
-        handleTrigger(event, active);
+        const newWindow = event.shiftKey && !(event.ctrlKey || event.metaKey);
+        const active = newWindow ? true : !(event.ctrlKey || event.metaKey);
+        handleTrigger(event, active, newWindow);
       },
       { capture: true },
     );
@@ -148,5 +211,72 @@ export default defineContentScript({
       },
       { capture: true },
     );
+
+    window.addEventListener(
+      'contextmenu',
+      (event) => {
+        // Shift + right-click is the escape hatch for the native menu;
+        // keyboard contextmenu (ContextMenu key / Shift+F10) has button === 0 and is intercepted.
+        if (event.shiftKey && event.button === 2) {
+          return;
+        }
+        handleTrigger(event, true);
+      },
+      { capture: true },
+    );
+
+    window.addEventListener(
+      'dragstart',
+      (event) => {
+        if (!enabled || event.defaultPrevented) {
+          return;
+        }
+        if (findInterceptableBodyLink(event, selectors)) {
+          event.preventDefault();
+        }
+      },
+      { capture: true },
+    );
+
+    let healthTimer: number | undefined;
+    const runHealthCheck = async (): Promise<void> => {
+      if (selectors.length === 0) {
+        return;
+      }
+      const isConversationOpen =
+        isGmailConversationHash(window.location.hash) &&
+        document.querySelector(GMAIL_MAIN_SELECTOR) !== null;
+      const hasBodyElement = document.querySelector(selectors.join(', ')) !== null;
+      const status = evaluateSelectorHealth({ isConversationOpen, hasBodyElement });
+      if (status === null) {
+        return;
+      }
+
+      try {
+        const result = await browser.storage.local.get('health');
+        const previous = normalizeHealth(result.health);
+        if (shouldUpdateHealth(previous, status)) {
+          await browser.storage.local.set({
+            health: { status, checkedAt: Date.now() },
+          });
+        }
+        await browser.runtime.sendMessage({ type: 'HEALTH', status });
+      } catch {
+        // Non-fatal: never block link pausing if storage or messaging fails.
+      }
+    };
+
+    const scheduleHealthCheck = (): void => {
+      if (healthTimer !== undefined) {
+        window.clearTimeout(healthTimer);
+      }
+      healthTimer = window.setTimeout(() => {
+        healthTimer = undefined;
+        void runHealthCheck();
+      }, HEALTH_CHECK_DELAY_MS);
+    };
+
+    scheduleHealthCheck();
+    window.addEventListener('hashchange', scheduleHealthCheck);
   },
 });

@@ -12,6 +12,7 @@ export default defineConfig({
     description:
       'See where email links really go before they open. Every link and button in Gmail waits for your OK.',
     permissions: ['storage'],
+    host_permissions: ['https://mail.google.com/*'],
     action: {
       default_title: 'LinkPause',
     },

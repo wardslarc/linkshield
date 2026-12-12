@@ -19,29 +19,29 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 
 ## Manual cases (Gmail)
 
-| # | Case | Expected |
-|---|---|---|
-| M1 | Left click a text link in an email | Dialog; nothing opens |
-| M2 | Click an HTML button-style link | Dialog shows the button text |
-| M3 | Click an image-only link | Dialog shows alt text or "Image or button" |
-| M4 | Ctrl/Cmd + click, then Open | Opens in a background tab |
-| M5 | Middle click, then Open | Opens in a background tab |
-| M6 | Tab to a link, press Enter | Dialog |
-| M7 | Link text says one domain, href goes to another | Dialog shows both clearly |
-| M8 | Open link | Real (unwrapped) URL opens in a new tab next to the mail tab |
-| M9 | Copy link | Clipboard holds the unwrapped URL; "Copied" shows |
-| M10 | Cancel, Esc, backdrop click | Dialog closes; nothing opens |
-| M11 | `mailto:` link | Not intercepted |
-| M12 | Mail app's own UI (sidebar, inbox list, toolbar) | Not intercepted |
-| M13 | Open a second email without reloading | Still intercepted |
-| M14 | Link in an expanded older message in a thread | Intercepted |
-| M15 | Turn protection off in popup | Links open normally right away, no reload |
-| M16 | Turn it back on | Pausing resumes, no reload |
-| M17 | Weekly counter | Goes up per dialog; resets on a new Monday (test by changing stored weekStart) |
-| M18 | Dark mail theme | Dialog readable |
-| M19 | Browser window 360 px wide | Dialog fits, buttons usable |
-| M20 | Very long URL (500+ characters) | Wraps inside the dialog, no overflow |
-| M21 | Link text containing `<b>` or `<script>` characters | Shown as plain text, never rendered |
+| # | Case | Expected | Status |
+|---|---|---|---|
+| M1 | Left click a text link in an email | Dialog; nothing opens | auto (`phase1.e2e.ts`: M1) |
+| M2 | Click an HTML button-style link | Dialog shows the button text | auto (`phase1.e2e.ts`: M2) |
+| M3 | Click an image-only link | Dialog shows alt text or "Image or button" | auto (`phase1.e2e.ts`: M3) |
+| M4 | Ctrl/Cmd + click, then Open | Opens in a background tab | auto (`phase1.e2e.ts`: M4) |
+| M5 | Middle click, then Open | Opens in a background tab | auto (`phase1.e2e.ts`: M5) |
+| M6 | Tab to a link, press Enter | Dialog | auto (`phase1.e2e.ts`: M6) |
+| M7 | Link text says one domain, href goes to another | Dialog shows both clearly | auto (`phase1.e2e.ts`: M7) |
+| M8 | Open link | Real (unwrapped) URL opens in a new tab next to the mail tab | auto (`phase1.e2e.ts`: M8) |
+| M9 | Copy link | Clipboard holds the unwrapped URL; "Copied" shows | auto (`phase1.e2e.ts`: M9) |
+| M10 | Cancel, Esc, backdrop click | Dialog closes; nothing opens | auto (`phase1.e2e.ts`: M10) |
+| M11 | `mailto:` link | Not intercepted | auto (`phase1.e2e.ts`: M11/M12) |
+| M12 | Mail app's own UI (sidebar, inbox list, toolbar) | Not intercepted | auto (`phase1.e2e.ts`: M11/M12) |
+| M13 | Open a second email without reloading | Still intercepted | auto (`phase1.e2e.ts`: M13) |
+| M14 | Link in an expanded older message in a thread | Intercepted | auto (`phase1.e2e.ts`: M14) |
+| M15 | Turn protection off in popup | Links open normally right away, no reload | auto (`phase1.e2e.ts`: M15/M16) |
+| M16 | Turn it back on | Pausing resumes, no reload | auto (`phase1.e2e.ts`: M15/M16) |
+| M17 | Weekly counter | Goes up per dialog; resets on a new Monday (test by changing stored weekStart) | auto (`phase1.e2e.ts`: M17; `stats.test.ts`) |
+| M18 | Dark mail theme | Dialog readable | auto (`phase1.e2e.ts`: M18) + human (judge `test-results/M18-dark-dialog.png`) |
+| M19 | Browser window 360 px wide | Dialog fits, buttons usable | auto (`phase1.e2e.ts`: M19) + human (judge `test-results/M19-360px-dialog.png`) |
+| M20 | Very long URL (500+ characters) | Wraps inside the dialog, no overflow | auto (`phase1.e2e.ts`: M20) |
+| M21 | Link text containing `<b>` or `<script>` characters | Shown as plain text, never rendered | auto (`phase1.e2e.ts`: M21) |
 
 ## v1.1 unit tests (Vitest)
 
@@ -75,14 +75,14 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 
 ## v1.1 manual cases (Gmail)
 
-| # | Case | Expected |
-|---|---|---|
-| M22 | Right-click a body link | Dialog, no native menu; Open → active tab |
-| M23 | Shift + right-click a body link | Native menu, no dialog |
-| M24 | Context-menu key / Shift+F10 on a focused body link | Dialog |
-| M25 | Drag a body link to the tab bar | Nothing happens |
-| M26 | Shift + click, then Open | Opens in a new window |
-| M27 | In DevTools, rename every `a3s`/`ii gt` class on an open email, then change conversation | Badge `!` on the tab, popup shows the amber note; open inbox list → no false alarm |
+| # | Case | Expected | Status |
+|---|---|---|---|
+| M22 | Right-click a body link | Dialog, no native menu; Open → active tab | auto (`milestoneA.e2e.ts`: M22) |
+| M23 | Shift + right-click a body link | Native menu, no dialog | auto (`milestoneA.e2e.ts`: M23) + human (confirm native menu appears in Chrome) |
+| M24 | Context-menu key / Shift+F10 on a focused body link | Dialog | auto (`milestoneA.e2e.ts`: M24) |
+| M25 | Drag a body link to the tab bar | Nothing happens | auto (`milestoneA.e2e.ts`: M25) + human (confirm real drag to tab bar does nothing in Chrome) |
+| M26 | Shift + click, then Open | Opens in a new window | auto (`milestoneA.e2e.ts`: M26) |
+| M27 | In DevTools, rename every `a3s`/`ii gt` class on an open email, then change conversation | Badge `!` on the tab, popup shows the amber note; open inbox list → no false alarm | auto (`milestoneA.e2e.ts`: M27) |
 | M28 | Tick "Always open links to example.com", Open | Opens; next click on any `*.example.com` link opens with no dialog and no count |
 | M29 | Link to `docs.google.com` | No trust checkbox |
 | M30 | Options page: remove a trusted site | Its links pause again, no reload |
@@ -103,8 +103,8 @@ Send these to a test Gmail account as HTML emails. Use harmless destinations (yo
 | M45 | Email from yourself | "From" row shows your name and address |
 | M46 | Display name containing "PayPal" from a gmail.com address | `sender-brand` warn |
 | M47 | Sender element missing (DevTools remove) | Dialog works, no From row, no error |
-| M48 | Gmail open, then install the unpacked extension | Badge `!` on the Gmail tab; popup shows "isn't running in this Gmail tab yet" |
-| M49 | Press "Refresh Gmail" in the popup | Tab reloads, badge clears, links pause |
-| M50 | Gmail tab opened after install | No badge, no note |
-| M51 | Gmail open, then "Reload" the extension in chrome://extensions, click a body link, press Open | Link still opens in a new tab; dialog says "LinkPause was updated. Refresh Gmail to finish." |
-| M52 | Popup on a non-Gmail tab | No refresh note |
+| M48 | Gmail open, then install the unpacked extension | Badge `!` on the Gmail tab; popup shows "isn't running in this Gmail tab yet" | human (final check of zip in normal Chrome) |
+| M49 | Press "Refresh Gmail" in the popup | Tab reloads, badge clears, links pause | auto (`milestoneA.e2e.ts`: M49) |
+| M50 | Gmail tab opened after install | No badge, no note | auto (`milestoneA.e2e.ts`: M50) |
+| M51 | Gmail open, then "Reload" the extension in chrome://extensions, click a body link, press Open | Link still opens in a new tab; dialog says "LinkPause was updated. Refresh Gmail to finish." | auto (`milestoneA.e2e.ts`: M51) |
+| M52 | Popup on a non-Gmail tab | No refresh note | auto (`milestoneA.e2e.ts`: M52) |

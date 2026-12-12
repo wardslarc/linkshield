@@ -1,4 +1,4 @@
-import { test as base, chromium, type BrowserContext, type Page } from '@playwright/test';
+import { test as base, chromium, type BrowserContext, type Page, type Worker } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,12 +28,33 @@ export async function launchWithExtension(options: {
   });
 }
 
-export async function getExtensionId(context: BrowserContext): Promise<string> {
+export async function getServiceWorker(context: BrowserContext): Promise<Worker> {
   let [worker] = context.serviceWorkers();
   if (!worker) {
     worker = await context.waitForEvent('serviceworker');
   }
+  return worker;
+}
+
+export async function getExtensionId(context: BrowserContext): Promise<string> {
+  const worker = await getServiceWorker(context);
   return new URL(worker.url()).host;
+}
+
+export async function getTabIdByUrl(worker: Worker, url: string): Promise<number> {
+  const tabId = await worker.evaluate(async (targetUrl) => {
+    const tabs = await chrome.tabs.query({});
+    const match = tabs.find((t) => t.url === targetUrl);
+    return match?.id ?? null;
+  }, url);
+  if (tabId === null) {
+    throw new Error(`No tab found with URL: ${url}`);
+  }
+  return tabId;
+}
+
+export async function getBadgeText(worker: Worker, tabId: number): Promise<string> {
+  return worker.evaluate((id) => chrome.action.getBadgeText({ tabId: id }), tabId);
 }
 
 
@@ -85,8 +106,8 @@ interface Fixtures {
   extensionId: string;
   /** A fresh tab showing the fake Gmail page. */
   gmail: Page;
-  /** Opens the popup page in a new tab. */
-  openPopup: () => Promise<Page>;
+  /** Opens the popup page in a new tab, optionally targeting a specific tabId. */
+  openPopup: (tabId?: number) => Promise<Page>;
 }
 
 /** Fake-Gmail fixture: fresh profile per test, mail.google.com served from gmail.html. */
@@ -122,9 +143,10 @@ export const test = base.extend<Fixtures>({
     await use(page);
   },
   openPopup: async ({ context, extensionId }, use) => {
-    await use(async () => {
+    await use(async (tabId?: number) => {
       const popup = await context.newPage();
-      await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+      const query = tabId !== undefined ? `?tabId=${tabId}` : '';
+      await popup.goto(`chrome-extension://${extensionId}/popup.html${query}`);
       return popup;
     });
   },
@@ -154,9 +176,10 @@ export const liveTest = base.extend<Fixtures & { blockedRequests: string[] }>({
     await use(page);
   },
   openPopup: async ({ context, extensionId }, use) => {
-    await use(async () => {
+    await use(async (tabId?: number) => {
       const popup = await context.newPage();
-      await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+      const query = tabId !== undefined ? `?tabId=${tabId}` : '';
+      await popup.goto(`chrome-extension://${extensionId}/popup.html${query}`);
       return popup;
     });
   },

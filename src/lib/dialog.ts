@@ -6,6 +6,7 @@ export interface DialogOptions {
   fullUrl: string;
   displayText: string;
   wrapped: boolean;
+  contextInvalidated?: boolean;
   onOpen: () => void;
 }
 
@@ -123,6 +124,17 @@ const DIALOG_STYLES = `
     color: #1e40af;
   }
 
+  .lp-updated-note {
+    margin: 0 0 16px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #78350f;
+  }
+
   .lp-actions {
     display: flex;
     flex-wrap: wrap;
@@ -207,6 +219,12 @@ const DIALOG_STYLES = `
       background: #172554;
       border-color: #1d4ed8;
       color: #bfdbfe;
+    }
+
+    .lp-updated-note {
+      background: #451a03;
+      border-color: #d97706;
+      color: #fef3c7;
     }
 
     .lp-btn {
@@ -333,6 +351,13 @@ export function showLinkPauseDialog(options: DialogOptions): void {
     redirectNote.textContent =
       'The email hid this behind a redirect link. This is the real site.';
     dialog.appendChild(redirectNote);
+  }
+
+  if (options.contextInvalidated) {
+    const updatedNote = document.createElement('p');
+    updatedNote.className = 'lp-updated-note';
+    updatedNote.textContent = 'LinkPause was updated. Refresh Gmail to finish.';
+    dialog.appendChild(updatedNote);
   }
 
   const actions = document.createElement('div');

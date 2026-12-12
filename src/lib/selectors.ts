@@ -17,6 +17,25 @@ export const MAIL_BODY_SELECTORS = {
   outlook: [] as readonly string[],
 } as const;
 
+/**
+ * Gmail "conversation open" selectors/rules (verified on live Gmail 2026-12-13).
+ * Used by the selector health check (G4) to avoid false alarms on inbox/search lists.
+ */
+export const GMAIL_MAIN_SELECTOR = '[role="main"]';
+export const GMAIL_CONVERSATION_SEGMENT_RE = /^[A-Za-z0-9]{16,}$/;
+
+/**
+ * Returns true when a Gmail URL hash looks like an open conversation view
+ * (last path segment after `#` matches `GMAIL_CONVERSATION_SEGMENT_RE`).
+ */
+export function isGmailConversationHash(hash: string): boolean {
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  const withoutQuery = raw.split('?')[0] ?? '';
+  const segments = withoutQuery.split('/').filter(Boolean);
+  const last = segments.at(-1) ?? '';
+  return GMAIL_CONVERSATION_SEGMENT_RE.test(last);
+}
+
 export function getMailBodySelectors(hostname: string): readonly string[] {
   const host = hostname.toLowerCase();
   if (host === 'mail.google.com') {

@@ -22,10 +22,12 @@ Add new decisions at the bottom with the date. Do not delete old ones; mark them
 | 2026-12-13 | Selector health check: prefer a missed alarm over a false alarm | False "broken" warnings would teach users to ignore the badge |
 | 2026-12-13 | Still no network calls in v1.1; shortener expansion and Web Risk stay out | "Nothing leaves the device" is the strongest selling point |
 | 2026-12-13 | Already-open Gmail tabs after install/update get a badge and a popup "Refresh Gmail" button, not automatic script injection | Injection would need the `scripting` permission; a visible prompt needs no new permission. Never reload Gmail without the user pressing the button (unsent drafts) |
+| 2026-12-13 | Manifest declares `host_permissions: ["https://mail.google.com/*"]` (G0) | Same host the content script already runs on, so the install warning does not change; makes `tabs.query` by URL and Gmail tab URLs available for the refresh indicator. Added by the coding agent; approved by the owner after the fact |
 
 ## Mail site DOM notes
 
 Record the selectors used for message bodies, the date checked, and anything odd (for example how Gmail handles clicks).
 
 - Gmail (2026-12-09): Primary selector `div.a3s`, fallback `div.ii.gt`. HTML button links can have `<a>` wrapping a `<table>`, so the link is detected by walking up from the click target (`composedPath()`). Gmail's own "Unsubscribe" link in the message header is outside `div.a3s` / `div.ii.gt` and is not intercepted. Note: Gmail class names (`a3s`, `ii`, `gt`) are minified and may change over time. Expanded older messages in threads use the same body containers; confirmed by manual test M14 on 2026-12-11.
+- Gmail conversation-open check (2026-12-13): Verified on live Gmail via `npm run e2e:live`. List/search hashes (`#search/...`) do not end with `/^[A-Za-z0-9]{16,}$/`; opening a conversation updates the hash to end with a 16+ char alphanumeric ID and renders `[role="main"]` containing `div.a3s` / `div.ii.gt`.
 - Outlook: _moved to v1.1_

@@ -13,6 +13,22 @@
         <p class="description">Check where Gmail links really go before opening.</p>
       </header>
 
+      <div id="refresh-warning" class="amber-note" role="alert" hidden>
+        <p class="amber-note-text">
+          LinkPause isn't running in this Gmail tab yet. Refresh the page to turn it on.
+        </p>
+        <button id="refresh-gmail-btn" class="refresh-btn" type="button">
+          Refresh Gmail
+        </button>
+      </div>
+
+      <div id="health-warning" class="amber-note" role="alert" hidden>
+        <p class="amber-note-text">
+          LinkPause can't find the email on this Gmail page. Gmail may have changed, so links might open without a pause.
+        </p>
+        <a id="report-link" class="health-warning-link">Report it</a>
+      </div>
+
       <label class="toggle-row" for="enabled-toggle">
         <span class="toggle-label">Pause email links</span>
         <span class="switch">

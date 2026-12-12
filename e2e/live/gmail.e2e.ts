@@ -32,6 +32,12 @@ test('live: Gmail selectors still find the message body and links pause', async 
   await expect(testRow, `No "LinkPause test" email from ${settings.sender} in the test inbox`).toBeVisible({
     timeout: 30_000,
   });
+
+  // G4: list/search view hash must not look like an open conversation.
+  const listHash = await gmail.evaluate(() => window.location.hash);
+  const listLastSegment = listHash.replace(/^#/, '').split('/').filter(Boolean).pop() ?? '';
+  expect(listLastSegment).not.toMatch(/^[A-Za-z0-9]{16,}$/);
+
   await testRow.click();
 
   // Check who sent the opened email before touching any link in it.
@@ -45,6 +51,12 @@ test('live: Gmail selectors still find the message body and links pause', async 
   // Same selectors as src/lib/selectors.ts (Gmail).
   const body = gmail.locator('div.a3s, div.ii.gt').first();
   await expect(body, 'Message body selector no longer matches Gmail').toBeVisible({ timeout: 30_000 });
+
+  // G4: open conversation has [role="main"] and a >=16-char alphanumeric last hash segment.
+  await expect(gmail.locator('[role="main"]')).toHaveCount(1);
+  const convHash = await gmail.evaluate(() => window.location.hash);
+  const convLastSegment = convHash.replace(/^#/, '').split('/').filter(Boolean).pop() ?? '';
+  expect(convLastSegment).toMatch(/^[A-Za-z0-9]{16,}$/);
 
   const hrefs = await body
     .locator('a[href^="http"]')
